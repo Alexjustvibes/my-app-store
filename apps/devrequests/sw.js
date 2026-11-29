@@ -1,4 +1,4 @@
-const CACHE = 'devrequests-v2';
+const CACHE = 'devrequests-v3';
 const ASSETS = ['index.html', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -13,5 +13,7 @@ self.addEventListener('activate', e => {
 // Network first; only this app's own files fall back to the cache. Supabase calls are never cached.
 self.addEventListener('fetch', e => {
   if (new URL(e.request.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  // Revalidate with the server every time so a new version shows up on the next open,
+  // instead of a copy the browser kept from the last 10 minutes.
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).catch(() => caches.match(e.request)));
 });
