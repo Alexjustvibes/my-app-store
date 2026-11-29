@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dev Requests</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dev Requests">
+<meta name="theme-color" content="#0d1405">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://dvrcrwyjqlrowsnevduz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+  :root { --bg:#0d1405; --card:#151f0b; --card2:#1c2911; --line:#2a3a1c; --text:#eef5e4; --muted:#9bab88; --dim:#6b7a5b; --accent:#a3e635; --accent2:#65a30d; --danger:#f87171; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { background:var(--bg); color:var(--text); font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { min-height:100vh; padding:max(18px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); max-width:560px; margin:0 auto; }
+  header { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+  header a { color:var(--muted); text-decoration:none; font-size:22px; padding:4px 8px 4px 0; }
+  header h1 { font-size:22px; letter-spacing:-.01em; flex:1; }
+  header button { background:none; border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:6px 12px; font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:0 0 6px; text-transform:uppercase; letter-spacing:.06em; }
+  input, textarea { width:100%; background:var(--card2); border:1px solid var(--line); color:var(--text); border-radius:12px; padding:11px 12px; font:inherit; margin-bottom:12px; outline:none; }
+  input:focus, textarea:focus { border-color:var(--accent2); }
+  textarea { min-height:120px; resize:vertical; }
+  .btn { width:100%; border:none; border-radius:12px; padding:12px; font-family:inherit; font-size:15px; font-weight:600; background:linear-gradient(140deg,var(--accent),var(--accent2)); color:#0d1405; }
+  .btn:disabled { opacity:.5; }
+  .note { font-size:13px; color:var(--muted); }
+  .err { color:var(--danger); font-size:13px; min-height:18px; margin-top:8px; }
+  h2 { font-size:15px; color:var(--muted); font-weight:600; margin:22px 4px 10px; }
+  .req { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 14px; margin-bottom:10px; }
+  .req-top { display:flex; gap:8px; align-items:flex-start; }
+  .req-t { font-weight:600; flex:1; word-break:break-word; }
+  .chip { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; border-radius:999px; padding:3px 8px; white-space:nowrap; }
+  .s-queued { background:#2a3a1c; color:var(--muted); }
+  .s-working { background:#3b3412; color:#facc15; }
+  .s-done { background:#1f3b12; color:var(--accent); }
+  .s-failed, .s-rejected { background:#3b1414; color:var(--danger); }
+  .req-meta { font-size:12px; color:var(--dim); margin-top:4px; }
+  .req-d { font-size:14px; color:var(--muted); margin-top:8px; white-space:pre-wrap; word-break:break-word; }
+  .req-r { font-size:13.5px; margin-top:10px; padding:10px 12px; background:var(--card2); border-radius:12px; white-space:pre-wrap; word-break:break-word; }
+  .req-acts { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .req-acts a, .req-acts button { font-size:13px; border:1px solid var(--line); background:none; color:var(--text); border-radius:999px; padding:6px 12px; text-decoration:none; font-family:inherit; }
+  .req-acts .danger { color:var(--danger); }
+  .empty { text-align:center; color:var(--dim); padding:24px 0; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <a href="../../store/index.html" aria-label="Back to the store">‹</a>
+  <h1>Dev Requests</h1>
+  <button id="outBtn" class="hidden">Sign out</button>
+</header>
+
+<section id="signin" class="card hidden">
+  <p class="note" style="margin-bottom:14px">Sign in with your Maintrix account.</p>
+  <label for="email">Email</label>
+  <input id="email" type="email" autocomplete="email" inputmode="email" spellcheck="false">
+  <label for="pass">Password</label>
+  <input id="pass" type="password" autocomplete="current-password">
+  <button class="btn" id="inBtn">Sign in</button>
+  <div class="err" id="inErr"></div>
+</section>
+
+<section id="notdev" class="card hidden">
+  <p>Your account isn’t on the Maintrix dev team yet.</p>
+  <p class="note" style="margin-top:8px">Ask the owner to add <b id="meHandle"></b>.</p>
+</section>
+
+<section id="main" class="hidden">
+  <div class="card">
+    <label for="title">What should change?</label>
+    <input id="title" maxlength="120" placeholder="e.g. Make the Send button bigger on mobile">
+    <label for="details">Details</label>
+    <textarea id="details" maxlength="4000" placeholder="Which screen, what it does now, what it should do instead. The more specific, the better the result."></textarea>
+    <button class="btn" id="sendBtn">Submit request</button>
+    <div class="err" id="sendErr"></div>
+    <p class="note" style="margin-top:6px">Claude picks up new requests about once an hour and ships them to maintrix.online automatically. Anything that would change the database, sign-in or security is declined.</p>
+  </div>
+  <h2>Requests</h2>
+  <div id="list"><div class="empty">Loading…</div></div>
+</section>
+
+<script>
+(() => {
+  const URL_ = 'https://dvrcrwyjqlrowsnevduz.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2cmNyd3lqcWxyb3dzbmV2ZHV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwNjU0NzUsImV4cCI6MjEwNzY0MTQ3NX0.FIumi6mL6Xb_mAK7RKLPwGfT0x_xjBuEXXmxU3gUsBA';
+  const SKEY = 'devrequests.v1.session';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const show = (id, on) => $(id).classList.toggle('hidden', !on);
+  let session = null, me = null, timer = null;
+  try { session = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch {}
+
+  const save = s => { session = s; if (s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); };
+  const keep = d => ({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000, user_id: d.user && d.user.id });
+
+  async function auth(grant, body) {
+    const r = await fetch(URL_ + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error_description || d.msg || 'Sign-in failed');
+    return keep(d);
+  }
+  async function token() {
+    if (!session) throw new Error('signed out');
+    if (Date.now() > session.expires_at - 60000) {
+      try { save(await auth('refresh_token', { refresh_token: session.refresh_token })); }
+      catch (e) { save(null); render(); throw e; }
+    }
+    return session.access_token;
+  }
+  async function api(path, opts = {}) {
+    const r = await fetch(URL_ + '/rest/v1/' + path, { ...opts, headers: { apikey: KEY, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+    if (r.status === 401) { save(null); render(); throw new Error('Signed out'); }
+    const txt = await r.text();
+    const d = txt ? JSON.parse(txt) : null;
+    if (!r.ok) throw new Error((d && (d.message || d.hint)) || 'Request failed');
+    return d;
+  }
+
+  const ago = t => { const s = (Date.now() - new Date(t)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; return new Date(t).toLocaleDateString(); };
+  const label = { queued: 'Queued', working: 'Working', done: 'Shipped', failed: 'Failed', rejected: 'Declined' };
+
+  async function load() {
+    try {
+      const rows = await api('dev_requests?select=id,title,details,status,result,commit_url,created_by,created_at,finished_at,revert_of,author:profiles(name,handle)&order=created_at.desc&limit=60');
+      $('list').innerHTML = rows.length ? rows.map(r => {
+        const who = r.author ? (r.author.handle ? '@' + r.author.handle : r.author.name) : 'someone';
+        const link = /^https:\/\/github\.com\//.test(r.commit_url || '') ? `<a href="${esc(r.commit_url)}" target="_blank" rel="noopener">View change</a>` : '';
+        const mine = r.created_by === session.user_id;
+        return `<div class="req">
+          <div class="req-top"><div class="req-t">${esc(r.title)}</div><span class="chip s-${esc(r.status)}">${label[r.status] || esc(r.status)}</span></div>
+          <div class="req-meta">${esc(who)} · ${ago(r.created_at)}${r.finished_at ? ' · finished ' + ago(r.finished_at) : ''}</div>
+          <div class="req-d">${esc(r.details)}</div>
+          ${r.result ? `<div class="req-r">${esc(r.result)}</div>` : ''}
+          <div class="req-acts">${link}${r.status === 'done' && !r.revert_of ? `<button data-undo="${esc(r.id)}">Undo this change</button>` : ''}${mine && r.status === 'queued' ? `<button class="danger" data-cancel="${esc(r.id)}">Cancel</button>` : ''}</div>
+        </div>`;
+      }).join('') : '<div class="empty">No requests yet.</div>';
+      $('list').querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+        if (!confirm('Cancel this request?')) return;
+        b.disabled = true;
+        try { await api('dev_requests?id=eq.' + encodeURIComponent(b.dataset.cancel), { method: 'DELETE' }); } catch (e) { alert(e.message); }
+        load();
+      });
+      $('list').querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => {
+        const r = rows.find(x => x.id === b.dataset.undo);
+        if (!r || !confirm('Queue a request to undo “' + r.title + '”?')) return;
+        b.disabled = true;
+        try {
+          await api('dev_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ title: ('Undo: ' + r.title).slice(0, 120), details: 'Revert the change made for request ' + r.id + (r.commit_url ? ' (' + r.commit_url + ')' : '') + '.', revert_of: r.id }) });
+        } catch (e) { alert(e.message); }
+        load();
+      });
+    } catch (e) {
+      if (session) $('list').innerHTML = '<div class="empty">Couldn’t load requests.</div>';
+    }
+  }
+
+  async function render() {
+    clearInterval(timer);
+    show('outBtn', !!session);
+    if (!session) { show('signin', true); show('notdev', false); show('main', false); return; }
+    show('signin', false);
+    try {
+      const [isDev, prof] = await Promise.all([
+        api('rpc/is_dev', { method: 'POST', body: '{}' }),
+        api('profiles?select=name,handle&id=eq.' + encodeURIComponent(session.user_id))
+      ]);
+      me = prof && prof[0];
+      if (!isDev) { $('meHandle').textContent = me && me.handle ? '@' + me.handle : 'your account'; show('notdev', true); show('main', false); return; }
+      show('notdev', false); show('main', true);
+      load();
+      timer = setInterval(() => { if (!document.hidden) load(); }, 30000);
+    } catch (e) {
+      if (session) { $('list').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; show('main', true); }
+    }
+  }
+
+  $('inBtn').onclick = async () => {
+    $('inErr').textContent = '';
+    $('inBtn').disabled = true;
+    try { save(await auth('password', { email: $('email').value.trim(), password: $('pass').value })); $('pass').value = ''; render(); }
+    catch (e) { $('inErr').textContent = e.message; }
+    $('inBtn').disabled = false;
+  };
+  $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('inBtn').click(); });
+  $('outBtn').onclick = () => {
+    if (session) fetch(URL_ + '/auth/v1/logout', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + session.access_token } }).catch(() => {});
+    save(null); render();
+  };
+  $('sendBtn').onclick = async () => {
+    const title = $('title').value.trim(), details = $('details').value.trim();
+    $('sendErr').textContent = '';
+    if (title.length < 3) { $('sendErr').textContent = 'Give it a short title.'; return; }
+    if (!details) { $('sendErr').textContent = 'Describe what should change.'; return; }
+    $('sendBtn').disabled = true;
+    try {
+      await api('dev_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ title, details }) });
+      $('title').value = ''; $('details').value = '';
+      load();
+    } catch (e) { $('sendErr').textContent = e.message; }
+    $('sendBtn').disabled = false;
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && session) load(); });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  render();
+})();
+</script>
+</body>
+</html>

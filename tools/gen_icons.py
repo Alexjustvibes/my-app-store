@@ -43,6 +43,7 @@ SPECS = [
     {"dir": "apps/musicmaker", "emoji": "\U0001F3B9", "c0": "#38bdf8", "c1": "#1e1b4b"},  # musicmaker
     {"dir": "apps/wiki",     "emoji": "\U0001F4DA", "c0": "#d9a441", "c1": "#2a2016"},  # wiki
     {"dir": "apps/maintrix", "emoji": "\U0001F4AC", "c0": "#ed2e44", "c1": "#1a0b0e"},  # maintrix
+    {"dir": "apps/devrequests", "emoji": "\U0001F6E0", "c0": "#a3e635", "c1": "#1a2e05"},  # devrequests
 ]
 ANGLE = 145  # CSS linear-gradient angle used throughout the REGISTRY
 
