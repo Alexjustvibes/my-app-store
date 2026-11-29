@@ -24207,39 +24207,70 @@ ${_}`;
             _0x1da8a3 = _0x1582df.key;
             _0x1e717f.fns.thread = _0x41f64b => {
               if (_0x1fc950 && _0x1fc950.roomId === _0x1582df.roomId) {
-                _0x2ac64e(_0x41f64b.name);
+                _0x2ac64e(_0x41f64b);
               }
             };
           }
         };
         _0x2bdf50();
         _0x16400e.addEventListener("input", () => {
-          if (!!_0x1582df.roomId && !!_0x34bcfe) {
+          if (!!_0x1582df.roomId && !!_0x34bcfe && _0x16400e.value.trim()) {
             _0x2bdf50();
-            clearTimeout(_0x49da30);
-            _0x49da30 = setTimeout(() => {
-              if (_0x10e5e0) {
-                _0x10e5e0.send({
-                  type: "broadcast",
-                  event: "typing",
-                  payload: {
-                    uid: _0x2e6c84().id,
-                    name: _0x2e6c84().name
-                  }
-                });
-              }
-            }, 250);
+            let _mxNow = Date.now();
+            if (_0x10e5e0 && _mxNow - (_0x49da30 || 0) > 1500) {
+              _0x49da30 = _mxNow;
+              _0x10e5e0.send({
+                type: "broadcast",
+                event: "typing",
+                payload: {
+                  uid: _0x2e6c84().id,
+                  name: _0x2e6c84().name,
+                  handle: _0x2e6c84().handle || ""
+                }
+              });
+            }
           }
         });
       }
+      let _mxTypers = {};
       function _0x2ac64e(_0x13a4b2) {
         let _0x48d46f = _0x1f1dd4("typingHint");
-        if (_0x48d46f) {
-          _0x48d46f.innerHTML = "<div class=\"typing-bubble\"><span class=\"typing-name\">" + _0x546ca5(String(_0x13a4b2 || "").slice(0, 40)) + "</span><span class=\"typing-dots\"><i></i><i></i><i></i></span></div>";
-          _0x48d46f.classList.add("on");
-          clearTimeout(_0x2be8cc);
-          _0x2be8cc = setTimeout(() => _0x48d46f.classList.remove("on"), 2500);
+        if (!_0x48d46f) {
+          return;
         }
+        let _mxP = _0x13a4b2 && typeof _0x13a4b2 === "object" ? _0x13a4b2 : {
+          name: _0x13a4b2
+        };
+        let _mxLabel = _mxP.handle ? "@" + String(_mxP.handle) : String(_mxP.name || "Someone");
+        let _mxKey = String(_mxP.uid || _mxLabel);
+        let _mxNow = Date.now();
+        _mxTypers[_mxKey] = {
+          l: _mxLabel.slice(0, 40),
+          at: _mxNow
+        };
+        let _mxRender = () => {
+          let _mxT = Date.now();
+          Object.keys(_mxTypers).forEach(_mxK => {
+            if (_mxT - _mxTypers[_mxK].at > 3500) {
+              delete _mxTypers[_mxK];
+            }
+          });
+          let _mxN = Object.values(_mxTypers).map(_mxV => _mxV.l);
+          let _mxEl = _0x1f1dd4("typingHint");
+          if (!_mxEl) {
+            return;
+          }
+          if (!_mxN.length) {
+            _mxEl.classList.remove("on");
+            return;
+          }
+          let _mxTxt = _mxN.length === 1 ? "<b>" + _0x546ca5(_mxN[0]) + "</b> is typing" : _mxN.length === 2 ? "<b>" + _0x546ca5(_mxN[0]) + "</b> and <b>" + _0x546ca5(_mxN[1]) + "</b> are typing" : "Several people are typing";
+          _mxEl.innerHTML = "<div class=\"typing-bubble\"><span class=\"typing-dots\"><i></i><i></i><i></i></span><span class=\"typing-name\">" + _mxTxt + "</span></div>";
+          _mxEl.classList.add("on");
+          clearTimeout(_0x2be8cc);
+          _0x2be8cc = setTimeout(_mxRender, 1000);
+        };
+        _mxRender();
       }
       let _0x4da38e = [["None", ""], ["Rose", "linear-gradient(160deg,#2a1418,#150e10)"], ["Amber", "linear-gradient(160deg,#2a1f10,#150e10)"], ["Ocean", "linear-gradient(160deg,#10202a,#150e10)"], ["Violet", "linear-gradient(160deg,#221528,#150e10)"], ["Forest", "linear-gradient(160deg,#132a1c,#150e10)"]];
       function _0x52cfc9(_0x5346f5, _0x4671bb) {
@@ -25309,7 +25340,7 @@ ${_}`;
         }
         let _0x6b1e01 = _0x1f1dd4("dbLeave");
         if (_0x6b1e01) {
-          _0x6b1e01.onclick = () => _0x3f85fd("Leave this debate? It ends now and counts as a loss for you" + (_0x3d70f3.ranked ? " — and you lose ELO." : "."), async () => {
+          _0x6b1e01.onclick = () => _0x3f85fd("Are you sure you want to leave the debate? It ends now and counts as a loss" + (_0x3d70f3.ranked ? ", and you will lose ELO." : "."), async () => {
             try {
               let { error: _0x6b1e02 } = await _0x34bcfe.rpc("leave_debate", { d_id: _0x3d70f3.id });
               if (_0x6b1e02) {
@@ -25686,8 +25717,55 @@ ${_}`;
           });
         }
       }
+      // While composing (input focused) or replying/editing, hide the floating mobile nav so it can't
+      // sit over the composer. Removal is delayed so a tap on Send still lands after the input blurs.
+      let _mxComposeT = null;
+      let _mxComposeSync = _mxFocus => {
+        let _mxApp = _0x1f1dd4("app");
+        if (!_mxApp) {
+          return;
+        }
+        let _mxOn = !!_mxFocus || !!_0x731a5a || !!_0x2fa901;
+        clearTimeout(_mxComposeT);
+        if (_mxOn) {
+          _mxApp.classList.add("mx-composing");
+        } else {
+          _mxComposeT = setTimeout(() => {
+            let _mxA = document.activeElement;
+            if (!(_mxA && _mxA.id === "thInput") && !_0x731a5a && !_0x2fa901) {
+              _mxApp.classList.remove("mx-composing");
+            }
+          }, 300);
+        }
+      };
+      document.addEventListener("focusin", _mxEv => {
+        if (_mxEv.target && _mxEv.target.id === "thInput") {
+          _mxComposeSync(true);
+        }
+      });
+      document.addEventListener("focusout", _mxEv => {
+        if (_mxEv.target && _mxEv.target.id === "thInput") {
+          _mxComposeSync(false);
+        }
+      });
+      setInterval(() => {
+        let _mxApp = _0x1f1dd4("app");
+        if (!_mxApp || !_mxApp.classList.contains("mx-composing")) {
+          return;
+        }
+        let _mxIn = _0x1f1dd4("thInput");
+        let _mxA = document.activeElement;
+        let _mxRb = _0x1f1dd4("replyBar");
+        if (!_mxIn || !(_mxA === _mxIn || _mxRb && _mxRb.innerHTML)) {
+          _mxApp.classList.remove("mx-composing");
+        }
+      }, 1000);
       function _0x3815f4() {
         let _0x269c7b = _0x1f1dd4("replyBar");
+        try {
+          let _mxA = document.activeElement;
+          _mxComposeSync(_mxA && _mxA.id === "thInput");
+        } catch {}
         if (_0x269c7b) {
           if (_0x731a5a) {
             _0x269c7b.innerHTML = "<div class=\"replybar\">↳ replying to <b>" + _0x546ca5(_0x731a5a.a) + "</b><span class=\"x\" id=\"rbX\">✕</span></div>";
@@ -26833,8 +26911,42 @@ ${_}`;
           return;
         }
         await _0x120f76([_0x39dd1e.a, _0x39dd1e.b]);
-        _0x1f1dd4("rkQuit").onclick = () => {
-          if (!["coinflip", "topic", "review"].includes(_0x39dd1e.status)) {
+        _0x1f1dd4("rkQuit").onclick = async () => {
+          let _mxM = _0x39dd1e;
+          try {
+            _mxM = (await _0x5295a4.ranked.match(_0x39dd1e.id)) || _0x39dd1e;
+          } catch {}
+          if (_mxM.status === "live" && _0x36110d(_mxM.debate_id)) {
+            _0x3f85fd("Are you sure you want to leave the debate? It ends now, counts as a loss, and you will lose ELO.", async () => {
+              try {
+                let { error: _mxErr } = await _0x34bcfe.rpc("leave_debate", {
+                  d_id: _mxM.debate_id
+                });
+                if (_mxErr) {
+                  throw _mxErr;
+                }
+                _0x25604e("You left the debate — you lost ELO");
+                try {
+                  if (_0x1fc950 && _0x1fc950.debate && _0x1fc950.debate.id === _mxM.debate_id) {
+                    let _mxD = await _0x5295a4.debates.get(_mxM.debate_id);
+                    if (_mxD) {
+                      _0x1fc950.debate = _mxD;
+                      _0x1a072e();
+                    }
+                  }
+                } catch {}
+              } catch (_mxE) {
+                _0x25604e(_mxE && _mxE.message || "Could not leave the debate");
+                return;
+              }
+              _0x1355b8();
+              _0x2940cd();
+            });
+            return;
+          }
+          // A "live" match whose debate is missing can never end on its own — let Leave cancel it.
+          let _mxOrphan = _mxM.status === "live" && !_0x36110d(_mxM.debate_id);
+          if (!["coinflip", "topic", "review"].includes(_mxM.status) && !_mxOrphan) {
             _0x1355b8();
             return;
           }
@@ -29675,7 +29787,7 @@ ${_}`;
         if (_0x4e256c && (_0xa2385f.mbti && _0xa2385f.mbti !== "Unsure" || _0xa2385f.enneagramCore && _0xa2385f.enneagramCore !== "Unsure" || _0xa2385f.temperamentDominant && _0xa2385f.temperamentDominant !== "Unsure")) {
           _0x29140e += "<div class=\"pad\" style=\"padding-top:0\"><button class=\"btn ghost block\" id=\"pShareCard\">" + _0x50010e.share + " Share personality card</button></div>";
         }
-        _0x29140e += "<div class=\"trait-group\"><div class=\"tg-k\">" + _0x50010e.badge + " Badges</div><div id=\"pBadges\"><div class=\"muted-note prof-bio\" style=\"padding:0\">No badges yet.</div></div></div>";
+        _0x29140e += "<div class=\"trait-group\"><div class=\"tg-k\">" + _0x50010e.badge + " Badges<span class=\"mx-bdg-note\">Admins can assign you badges</span></div><div id=\"pBadges\"><div class=\"muted-note prof-bio\" style=\"padding:0\">No badges yet.</div></div></div>";
         _0x29140e += "<div class=\"trait-group\"><div class=\"tg-k\">▶ Posts</div></div>";
         if (_0x4e256c && _0x58d4b5()) {
           _0x29140e += "<div class=\"pad\" style=\"padding-top:0\"><button class=\"btn ghost block\" id=\"pCompose\">" + _0x50010e.plus + " Create a post</button></div>";
@@ -32300,6 +32412,11 @@ ${_}`;
         let _0x487928 = _0x2d0fb9.showPrivacy && !_0x1c03c8.is_public;
         return "<span class=\"bdg bs-" + _0x399ad4 + " rar-" + _0x2e5a57(_0x1c03c8) + (_0x2d0fb9.big ? " big" : "") + (_0x487928 ? " priv" : "") + "\" style=\"--bc:" + _0x31d306 + "\"" + (_0x2d0fb9.id ? " data-bdg=\"" + _0x203a06(_0x1c03c8.id) + "\"" : "") + "><span class=\"bdg-ic\">" + _0x40a4ac(_0x1c03c8.icon) + "</span><span class=\"bdg-l\">" + _0x546ca5(_0x1c03c8.label) + "</span>" + (_0x487928 ? "<span class=\"bdg-lock\" title=\"Only you can see this\">" + _0x50010e.eyeOff + "</span>" : "") + (_0x2d0fb9.x ? "<span class=\"bdg-x\">✕</span>" : "") + "</span>";
       }
+      // Auto-awarded (catalog) badges are retired: only admin-assigned badges show. The top-3 debate
+      // rank marks (Grand Champion / Vice Champion / Bronze Vanguard) are drawn from the leaderboard,
+      // not stored here, so they are unaffected.
+      let _mxAutoBadges = new Set(["Conversationalist", "Wordsmith", "Voice of the Nexus", "Living Legend", "On Air", "Broadcaster", "Pollster", "Census Taker", "Reactor", "Hype Machine", "Crowd Pleaser", "Standing Ovation", "Generous", "Magnetic", "Icon", "First Post", "Creator", "Prolific", "Director", "Auteur", "Admired", "Beloved", "Commentator", "Critic", "First Friend", "Social Butterfly", "Connector", "Community Pillar", "Networker", "Spark", "Kindred", "Inseparable", "Eternal Bond", "Week Warrior", "Streak Legend", "Unbreakable", "Relentless", "Veteran", "Old Guard", "One Year", "Debate Debut", "First Victory", "Debate Champion", "Orator", "Warlord", "Expert Debater", "Grandmaster", "Legend", "Ranked Contender", "Ranked Victor", "Juror", "Kingmaker", "Self-Aware", "Fully Realised", "Founder", "Architect", "Founding Member", "Collector", "Curator", "Completionist", "First Message"].map(_mxL => _mxL.toLowerCase()));
+      let _mxKeepBadge = _mxB => !!_mxB && !_mxAutoBadges.has(String(_mxB.label || "").trim().toLowerCase());
       Object.assign(_0x5295a4.badges, {
         async list(_0x2950af) {
           await _0x1aea05();
@@ -32313,7 +32430,7 @@ ${_}`;
             throw _0x4509f0;
           }
           let _0x5bcf5c = new Set();
-          return (_0x45e05b || []).filter(_0x2f14a0 => {
+          return (_0x45e05b || []).filter(_mxKeepBadge).filter(_0x2f14a0 => {
             let _0xe5dbf = String(_0x2f14a0.label || "").toLowerCase();
             if (_0x5bcf5c.has(_0xe5dbf)) {
               return false;
@@ -32384,7 +32501,7 @@ ${_}`;
           }
           _0x15dab7(_0x3ee55e, _0xfc5e77);
           if (!_0x3ee55e.length) {
-            _0x426750.innerHTML = "<div class=\"muted-note prof-bio\" style=\"padding:0\">" + (_0xfc5e77 ? "No badges yet — they unlock as you use Maintrix." : "No public badges.") + "</div>";
+            _0x426750.innerHTML = "<div class=\"muted-note prof-bio\" style=\"padding:0\">" + (_0xfc5e77 ? "No badges yet." : "No public badges.") + "</div>";
             return;
           }
           let _0x3ed2a2 = _0x3ee55e.filter(_0x3187bb => _0x3187bb.is_public).length;
@@ -32393,7 +32510,7 @@ ${_}`;
           _0x426750.innerHTML = (_0x308dd5.length ? "<div class=\"bdg-row\">" + _0x308dd5.map(_0x5bff77 => _0xc102b7(_0x5bff77, {
             showPrivacy: _0xfc5e77,
             id: true
-          })).join("") + "</div>" : "<div class=\"muted-note prof-bio\" style=\"padding:0\">" + _0x172a3c + " showcased above.</div>") + ("<button class=\"bdg-manage tc-open\" id=\"pTrophy\">" + _0x50010e.trophy + " Trophy case · " + _0x3ee55e.length + " earned</button>") + (_0xfc5e77 ? "<button class=\"bdg-manage\" id=\"pBadgeManage\">" + _0x50010e.eye + " " + _0x3ed2a2 + "/" + _0x3ee55e.length + " public · Manage visibility</button>" : "");
+          })).join("") + "</div>" : "<div class=\"muted-note prof-bio\" style=\"padding:0\">" + _0x172a3c + " showcased above.</div>") + (_0xfc5e77 ? "<button class=\"bdg-manage\" id=\"pBadgeManage\">" + _0x50010e.eye + " " + _0x3ed2a2 + "/" + _0x3ee55e.length + " public · Manage visibility</button>" : "");
           if (_0xfc5e77) {
             let _0x4fdc35 = _0x1f1dd4("pBadgeManage");
             if (_0x4fdc35) {
@@ -32922,7 +33039,7 @@ ${_}`;
           let {
             data: _0x570dbd
           } = await _0x34bcfe.from("badges").select("user_id,label,icon,color,style,rarity,pinned").eq("pinned", 1).in("user_id", _0x5f064d);
-          return _0x570dbd || [];
+          return (_0x570dbd || []).filter(_mxKeepBadge);
         }
       });
       let _0x35c7e0 = new Map();
@@ -37006,7 +37123,7 @@ ${_}`;
           }
         } catch {}
       }
-      _0x1f1dd4("profileBtn").onclick = () => _0x1a040a(); { let _0x8e1a01 = 0; let _0x8e1a0q = 0; let _0x8e1a02 = async () => { if (!_0x58d4b5() || document.hidden) { return; } try { let { count: _0x8e1a03, error: _0x8e1a04 } = await _0x34bcfe.from("debates").select("id", { count: "exact", head: true }).eq("status", "active"); if (!_0x8e1a04) { _0x8e1a01 = _0x8e1a03 || 0; } } catch {} try { let { data: _0x8e1a0p } = await _0x34bcfe.from("posts").select("created_at").neq("author_id", _0x2e6c84().id).order("created_at", { ascending: false }).limit(1); if (_0x8e1a0p && _0x8e1a0p[0]) { _0x8e1a0q = new Date(_0x8e1a0p[0].created_at).getTime(); } } catch {} }; let _0x8e1a05 = () => { let _0x8e1a0n = document.querySelector("#botnav [data-nav=\"nexus\"]"); if (_0x8e1a0n) { _0x8e1a0n.classList.toggle("nx-live", _0x8e1a01 > 0); } let _0x8e1a0r = 0; try { _0x8e1a0r = Number(localStorage.getItem("mx.feedSeen")) || 0; if (!_0x8e1a0r || _0x13913b.screen === "feed") { _0x8e1a0r = Date.now(); localStorage.setItem("mx.feedSeen", String(_0x8e1a0r)); } } catch {} let _0x8e1a0s = document.querySelector("#botnav [data-nav=\"feed\"]"); if (_0x8e1a0s) { let _0x8e1a0t = _0x8e1a0q > _0x8e1a0r && _0x13913b.screen !== "feed"; let _0x8e1a0u = _0x8e1a0s.querySelector(".fd-dot"); if (_0x8e1a0t && !_0x8e1a0u) { _0x8e1a0u = document.createElement("i"); _0x8e1a0u.className = "fd-dot"; _0x8e1a0s.appendChild(_0x8e1a0u); } else if (!_0x8e1a0t && _0x8e1a0u) { _0x8e1a0u.remove(); } } let _0x8e1a0v = document.querySelector("#botnav [data-nav=\"connect\"]"); if (_0x8e1a0v) { let _0x8e1a0w = (_0x13913b.notifications || []).some(_0x8e1a0x => _0x8e1a0x && !_0x8e1a0x.read && (_0x8e1a0x.type === "dm" || _0x8e1a0x.type === "call" || _0x8e1a0x.type === "friend_request")); let _0x8e1a0y = _0x8e1a0v.querySelector(".fd-dot"); if (_0x8e1a0w && !_0x8e1a0y) { _0x8e1a0y = document.createElement("i"); _0x8e1a0y.className = "fd-dot"; _0x8e1a0v.appendChild(_0x8e1a0y); } else if (!_0x8e1a0w && _0x8e1a0y) { _0x8e1a0y.remove(); } } let _0x8e1a10 = document.querySelector("#s-connect .segmented [data-t=\"dms\"]"); if (_0x8e1a10) { let _0x8e1a11 = (_0x13913b.notifications || []).some(_0x8e1a12 => _0x8e1a12 && !_0x8e1a12.read && (_0x8e1a12.type === "dm" || _0x8e1a12.type === "call")); let _0x8e1a13 = _0x8e1a10.querySelector(".dm-tab-dot"); if (_0x8e1a11 && !_0x8e1a13) { _0x8e1a13 = document.createElement("i"); _0x8e1a13.className = "dm-tab-dot"; _0x8e1a10.appendChild(_0x8e1a13); } else if (!_0x8e1a11 && _0x8e1a13) { _0x8e1a13.remove(); } } try { let _0x8e1b01 = document.querySelector("#s-thread .composer.db-composer"); let _0x8e1b02 = _0x1fc950 && _0x1fc950.debate; if (_0x8e1b01 && _0x8e1b02) { let _0x8e1b03 = _0x2e6c84() && _0x2e6c84().id; let _0x8e1b04 = _0x8e1b03 && (_0x8e1b03 === _0x8e1b02.creatorId || _0x8e1b03 === _0x8e1b02.opponentId); let _0x8e1b05 = _0x8e1b04 && _0x8e1b02.status === "active" && _0x8e1b02.turnHolder && (!!_0x8e1b02.pausedAt || _0x8e1b02.turnHolder !== _0x8e1b03); let _0x8e1b06 = String(_0x3704eb(_0x8e1b02.turnHolder).name || "your opponent").split(" ")[0]; let _0x8e1b07 = !_0x8e1b05 ? "" : _0x8e1b02.turnHolder === _0x8e1b03 ? "Press I’m ready to start your turn" : _0x8e1b02.pausedAt ? "Waiting for " + _0x8e1b06 + " to press I’m ready" : "It’s " + _0x8e1b06 + "’s turn — wait for yours"; _0x8e1b01.classList.toggle("db-locked", !!_0x8e1b05); if (_0x8e1b01.dataset.lock !== _0x8e1b07) { _0x8e1b01.dataset.lock = _0x8e1b07; } _0x8e1b01.querySelectorAll("input, textarea").forEach(_0x8e1b08 => { if (_0x8e1b05 && !_0x8e1b08.disabled) { _0x8e1b08.disabled = true; _0x8e1b08.blur(); } else if (!_0x8e1b05 && _0x8e1b08.disabled && _0x8e1b08.dataset.dbLock === "1") { _0x8e1b08.disabled = false; } if (_0x8e1b05) { _0x8e1b08.dataset.dbLock = "1"; } }); } } catch {} try { document.querySelectorAll("[data-podium]").forEach(_0x8e1b09 => { let _0x8e1b0a = _0x8e1b09.dataset.podium; let _0x8e1b0b = _0x7f3a10[_0x8e1b0a]; if (!_0x8e1b0b || !_0x8e1b0b.d || _0x8e1b0b.busy || Date.now() - (_0x8e1b0b.at || 0) < 6000) { return; } _0x8e1b0b.busy = true; _0x34bcfe.functions.invoke("voice-presence", { body: { id: _0x8e1b0a } }).then(_0x8e1b0c => { let _0x8e1b0d = _0x8e1b0c && _0x8e1b0c.data && Array.isArray(_0x8e1b0c.data.ids) ? _0x8e1b0c.data.ids : []; let _0x8e1b0e = (_0x8e1b0b.ids || []).join(","); _0x8e1b0b.ids = _0x8e1b0d; if (_0x8e1b0e !== _0x8e1b0d.join(",") || !_0x8e1b0b.at) { document.querySelectorAll("[data-podium=\"" + _0x8e1b0a + "\"]").forEach(_0x8e1b0f => { _0x8e1b0f.outerHTML = _0x7f3a01(_0x8e1b0b.d); }); } }).catch(() => {}).finally(() => { _0x8e1b0b.busy = false; _0x8e1b0b.at = Date.now(); }); }); } catch {} try { document.querySelectorAll("[data-podium]").forEach(_0x8e1c01 => { let _0x8e1c02 = _0x7f3a10[_0x8e1c01.dataset.podium]; if (!_0x8e1c02 || !_0x8e1c02.d || !_0x8e1c02.at) { return; } let _0x8e1c03 = _0x1fc950 && _0x1fc950.debate && _0x1fc950.debate.id === _0x8e1c02.d.id ? _0x1fc950.debate : _0x8e1c02.d; let _0x8e1c04 = _0x8e1c02.ids || []; let _0x8e1c05 = _0x8e1c01.closest(".thread, .screen, .sheet") || document; _0x8e1c05.querySelectorAll(".debate-vs .debate-side[data-user], .db-podium-u[data-user]").forEach(_0x8e1c06 => { let _0x8e1c07 = _0x8e1c06.dataset.user; let _0x8e1c08 = _0x8e1c06.querySelector(":scope > .vs-call"); if (!_0x8e1c04.includes(_0x8e1c07)) { if (_0x8e1c08) { _0x8e1c08.remove(); } return; } let _0x8e1c09 = _0x8e1c03.status !== "active" ? true : !_0x8e1c03.pausedAt && (_0x8e1c03.turnHolder ? _0x8e1c03.turnHolder === _0x8e1c07 : _0x8e1c07 === _0x8e1c03.creatorId || _0x8e1c07 === _0x8e1c03.opponentId); let _0x8e1c0a = _0x8e1c09 ? "live" : "muted"; if (!_0x8e1c08) { _0x8e1c08 = document.createElement("span"); _0x8e1c06.insertBefore(_0x8e1c08, _0x8e1c06.firstChild); } if (_0x8e1c08.dataset.st !== _0x8e1c0a) { _0x8e1c08.dataset.st = _0x8e1c0a; _0x8e1c08.className = "vs-call " + _0x8e1c0a; _0x8e1c08.innerHTML = _0x8e1c09 ? _0x50010e.phone : _0x50010e.micOff; _0x8e1c08.title = _0x8e1c09 ? "In the call — can speak" : "In the call — muted until it’s their turn"; } }); }); } catch {} try { let _0x8e1d01 = document.getElementById("roomPins"); let _0x8e1d02 = _0x1fc950 && _0x1fc950.roomId; if (_0x8e1d01 && _0x8e1d02 && _0x8e1d01.dataset.busy !== "1" && (_0x8e1d01.dataset.room !== _0x8e1d02 || Date.now() - Number(_0x8e1d01.dataset.at || 0) > 20000)) { _0x8e1d01.dataset.busy = "1"; _0x8e1d01.dataset.room = _0x8e1d02; _0x34bcfe.from("messages").select("id,body,created_at").eq("room_id", _0x8e1d02).eq("pinned", true).order("created_at", { ascending: false }).limit(1).then(_0x8e1d03 => { _0x8e1d01.dataset.busy = ""; _0x8e1d01.dataset.at = String(Date.now()); let _0x8e1d04 = _0x8e1d03 && _0x8e1d03.data && _0x8e1d03.data[0]; if (!_0x8e1d04) { _0x8e1d01.innerHTML = ""; _0x8e1d01.dataset.mid = ""; return; } if (_0x8e1d01.dataset.mid === _0x8e1d04.id) { return; } _0x8e1d01.dataset.mid = _0x8e1d04.id; let _0x8e1d05 = _0x2e6c84() && _0x2e6c84().isAdmin; _0x8e1d01.innerHTML = "<div class=\"room-pin\"><span class=\"pin-ic\">" + _0x50010e.pin + "</span><div class=\"rp-main\"><div class=\"pin-k\">Overwatch broadcast</div><div class=\"rp-t\">" + _0x76f895(String(_0x8e1d04.body || "").replace(/^@everyone\s*/i, "")) + "</div></div>" + (_0x8e1d05 ? "<button class=\"rp-x\" title=\"Unpin\" aria-label=\"Unpin\">" + _0x50010e.close + "</button>" : "") + "</div>"; let _0x8e1d06 = _0x8e1d01.querySelector(".rp-main"); if (_0x8e1d06) { _0x8e1d06.onclick = () => _0x8e1d01.querySelector(".room-pin").classList.toggle("open"); } let _0x8e1d07 = _0x8e1d01.querySelector(".rp-x"); if (_0x8e1d07) { _0x8e1d07.onclick = _0x8e1d08 => { _0x8e1d08.stopPropagation(); _0x5295a4.admin2.pin(_0x8e1d04.id, false).then(() => { _0x8e1d01.innerHTML = ""; _0x8e1d01.dataset.mid = ""; _0x8e1d01.dataset.at = "0"; _0x25604e("Unpinned", _0x50010e.pin); }).catch(() => _0x25604e("Could not unpin")); }; } }, () => { _0x8e1d01.dataset.busy = ""; }); } } catch {} try { let _0x8e1e01 = "917381a1-9467-4403-b657-0d1dc0f83b17"; if (_0x1fc950 && _0x1fc950.key === "world" && _0x36110d(_0x1fc950.roomId)) { _0x8e1e01 = _0x1fc950.roomId; } let _0x8e1e02 = (_0x13913b.notifications || []).some(_0x8e1e03 => _0x8e1e03 && !_0x8e1e03.read && (_0x8e1e03.type === "reply" || _0x8e1e03.type === "tag" || _0x8e1e03.type === "everyone") && _0x8e1e03.entity && _0x8e1e03.entity.room_id === _0x8e1e01); if (_0x8e1e02 && _0x13913b.screen === "nexus" && !document.hidden) { _0x5d0e02(_0x8e1e01); _0x8e1e02 = false; } let _0x8e1e04 = document.querySelector("#botnav [data-nav=\"nexus\"]"); if (_0x8e1e04) { let _0x8e1e05 = _0x8e1e04.querySelector(".fd-dot"); if (_0x8e1e02 && !_0x8e1e05) { _0x8e1e05 = document.createElement("i"); _0x8e1e05.className = "fd-dot"; _0x8e1e04.appendChild(_0x8e1e05); } else if (!_0x8e1e02 && _0x8e1e05) { _0x8e1e05.remove(); } } } catch {} let _0x8e1a06 = _0x1f1dd4("thDebates"); if (!_0x8e1a06) { return; } _0x8e1a06.classList.toggle("is-live", _0x8e1a01 > 0); let _0x8e1a07 = _0x8e1a06.querySelector(".dlb-live"); if (_0x8e1a01 > 0) { if (!_0x8e1a07) { _0x8e1a07 = document.createElement("span"); _0x8e1a07.className = "dlb-live"; _0x8e1a06.appendChild(_0x8e1a07); } _0x8e1a07.textContent = _0x8e1a01 > 9 ? "9+" : String(_0x8e1a01); _0x8e1a06.title = _0x8e1a01 + " live debate" + (_0x8e1a01 === 1 ? "" : "s"); } else if (_0x8e1a07) { _0x8e1a07.remove(); _0x8e1a06.title = "Debates"; } }; setInterval(_0x8e1a02, 20000); setInterval(_0x8e1a05, 1500); { let _0x8e1a0z = _0x1f1dd4("botnav"); if (_0x8e1a0z && window.MutationObserver) { new MutationObserver(() => { try { _0x8e1a05(); } catch {} }).observe(_0x8e1a0z, { childList: true }); } let _0x8e1a14 = _0x1f1dd4("s-connect"); if (_0x8e1a14 && window.MutationObserver) { new MutationObserver(() => { try { _0x8e1a05(); } catch {} }).observe(_0x8e1a14, { childList: true }); } } document.addEventListener("visibilitychange", _0x8e1a02); setTimeout(_0x8e1a02, 2500); } { let _0x7e2a0c = _0x5295a4.messages.send; _0x5295a4.messages.send = async function () { let _0x7e2a0d = await _0x7e2a0c.apply(this, arguments); if (_0x7e2a00 === true) { _0x7e2a00 = false; try { localStorage.setItem("mx.nexusTip." + (_0x2e6c84() && _0x2e6c84().id || ""), "1"); localStorage.removeItem("mx.walk"); } catch {} _0x7e2a02(); _0x25604e("You’re in — go explore!"); } return _0x7e2a0d; }; } { let _0x9d4e11 = _0x1f1dd4("nexusBackBtn"); if (_0x9d4e11) { _0x9d4e11.innerHTML = _0x50010e.back; _0x9d4e11.onclick = () => { _0x13913b.screen = "feed"; _0x24efc1(); _0x1858d8(); _0x19d9b7(); }; } } { let _0x9d4e01 = _0x1f1dd4("installBtn"); if (_0x9d4e01) { _0x9d4e01.innerHTML = _0x50010e.download; let _0x9d4e02 = () => { _0x9d4e01.style.display = _0x38064e.standalone() ? "none" : ""; }; _0x9d4e02(); _0x9d4e01.onclick = () => _0x2a5472(); window.addEventListener("appinstalled", () => { _0x9d4e01.style.display = "none"; }); } }
+      _0x1f1dd4("profileBtn").onclick = () => _0x1a040a(); { let _0x8e1a01 = 0; let _0x8e1a0q = 0; let _0x8e1a02 = async () => { if (!_0x58d4b5() || document.hidden) { return; } try { let { count: _0x8e1a03, error: _0x8e1a04 } = await _0x34bcfe.from("debates").select("id", { count: "exact", head: true }).eq("status", "active"); if (!_0x8e1a04) { _0x8e1a01 = _0x8e1a03 || 0; } } catch {} try { let { data: _0x8e1a0p } = await _0x34bcfe.from("posts").select("created_at").neq("author_id", _0x2e6c84().id).order("created_at", { ascending: false }).limit(1); if (_0x8e1a0p && _0x8e1a0p[0]) { _0x8e1a0q = new Date(_0x8e1a0p[0].created_at).getTime(); } } catch {} }; let _0x8e1a05 = () => { let _0x8e1a0n = document.querySelector("#botnav [data-nav=\"nexus\"]"); if (_0x8e1a0n) { _0x8e1a0n.classList.toggle("nx-live", _0x8e1a01 > 0); } let _0x8e1a0r = 0; try { _0x8e1a0r = Number(localStorage.getItem("mx.feedSeen")) || 0; if (!_0x8e1a0r || _0x13913b.screen === "feed") { _0x8e1a0r = Date.now(); localStorage.setItem("mx.feedSeen", String(_0x8e1a0r)); } } catch {} let _0x8e1a0s = document.querySelector("#botnav [data-nav=\"feed\"]"); if (_0x8e1a0s) { let _0x8e1a0t = _0x8e1a0q > _0x8e1a0r && _0x13913b.screen !== "feed"; let _0x8e1a0u = _0x8e1a0s.querySelector(".fd-dot"); if (_0x8e1a0t && !_0x8e1a0u) { _0x8e1a0u = document.createElement("i"); _0x8e1a0u.className = "fd-dot"; _0x8e1a0s.appendChild(_0x8e1a0u); } else if (!_0x8e1a0t && _0x8e1a0u) { _0x8e1a0u.remove(); } } let _0x8e1a0v = document.querySelector("#botnav [data-nav=\"connect\"]"); if (_0x8e1a0v) { let _0x8e1a0w = (_0x13913b.notifications || []).some(_0x8e1a0x => _0x8e1a0x && !_0x8e1a0x.read && (_0x8e1a0x.type === "dm" || _0x8e1a0x.type === "call" || _0x8e1a0x.type === "friend_request")); let _0x8e1a0y = _0x8e1a0v.querySelector(".fd-dot"); if (_0x8e1a0w && !_0x8e1a0y) { _0x8e1a0y = document.createElement("i"); _0x8e1a0y.className = "fd-dot"; _0x8e1a0v.appendChild(_0x8e1a0y); } else if (!_0x8e1a0w && _0x8e1a0y) { _0x8e1a0y.remove(); } } let _0x8e1a10 = document.querySelector("#s-connect .segmented [data-t=\"dms\"]"); if (_0x8e1a10) { let _0x8e1a11 = (_0x13913b.notifications || []).some(_0x8e1a12 => _0x8e1a12 && !_0x8e1a12.read && (_0x8e1a12.type === "dm" || _0x8e1a12.type === "call")); let _0x8e1a13 = _0x8e1a10.querySelector(".dm-tab-dot"); if (_0x8e1a11 && !_0x8e1a13) { _0x8e1a13 = document.createElement("i"); _0x8e1a13.className = "dm-tab-dot"; _0x8e1a10.appendChild(_0x8e1a13); } else if (!_0x8e1a11 && _0x8e1a13) { _0x8e1a13.remove(); } } try { let _0x8e1b01 = document.querySelector("#s-thread .composer.db-composer"); let _0x8e1b02 = _0x1fc950 && _0x1fc950.debate; if (_0x8e1b01 && _0x8e1b02) { let _0x8e1b03 = _0x2e6c84() && _0x2e6c84().id; let _0x8e1b04 = _0x8e1b03 && (_0x8e1b03 === _0x8e1b02.creatorId || _0x8e1b03 === _0x8e1b02.opponentId); let _0x8e1b05 = _0x8e1b04 && _0x8e1b02.status === "active" && _0x8e1b02.turnHolder && (!!_0x8e1b02.pausedAt || _0x8e1b02.turnHolder !== _0x8e1b03); let _0x8e1b06 = String(_0x3704eb(_0x8e1b02.turnHolder).name || "your opponent").split(" ")[0]; let _0x8e1b07 = !_0x8e1b05 ? "" : _0x8e1b02.turnHolder === _0x8e1b03 ? "Press I’m ready to start your turn" : _0x8e1b02.pausedAt ? "Waiting for " + _0x8e1b06 + " to press I’m ready" : "It’s " + _0x8e1b06 + "’s turn — wait for yours"; _0x8e1b01.classList.toggle("db-locked", !!_0x8e1b05); if (_0x8e1b01.dataset.lock !== _0x8e1b07) { _0x8e1b01.dataset.lock = _0x8e1b07; } _0x8e1b01.querySelectorAll("input, textarea").forEach(_0x8e1b08 => { if (_0x8e1b05 && !_0x8e1b08.disabled) { _0x8e1b08.disabled = true; _0x8e1b08.blur(); } else if (!_0x8e1b05 && _0x8e1b08.disabled && _0x8e1b08.dataset.dbLock === "1") { _0x8e1b08.disabled = false; } if (_0x8e1b05) { _0x8e1b08.dataset.dbLock = "1"; } }); } } catch {} try { document.querySelectorAll("[data-podium]").forEach(_0x8e1b09 => { let _0x8e1b0a = _0x8e1b09.dataset.podium; let _0x8e1b0b = _0x7f3a10[_0x8e1b0a]; if (!_0x8e1b0b || !_0x8e1b0b.d || _0x8e1b0b.busy || Date.now() - (_0x8e1b0b.at || 0) < 6000) { return; } _0x8e1b0b.busy = true; _0x34bcfe.functions.invoke("voice-presence", { body: { id: _0x8e1b0a } }).then(_0x8e1b0c => { let _0x8e1b0d = _0x8e1b0c && _0x8e1b0c.data && Array.isArray(_0x8e1b0c.data.ids) ? _0x8e1b0c.data.ids : []; let _0x8e1b0e = (_0x8e1b0b.ids || []).join(","); _0x8e1b0b.ids = _0x8e1b0d; if (_0x8e1b0e !== _0x8e1b0d.join(",") || !_0x8e1b0b.at) { document.querySelectorAll("[data-podium=\"" + _0x8e1b0a + "\"]").forEach(_0x8e1b0f => { _0x8e1b0f.outerHTML = _0x7f3a01(_0x8e1b0b.d); }); } }).catch(() => {}).finally(() => { _0x8e1b0b.busy = false; _0x8e1b0b.at = Date.now(); }); }); } catch {} try { document.querySelectorAll("[data-podium]").forEach(_0x8e1c01 => { let _0x8e1c02 = _0x7f3a10[_0x8e1c01.dataset.podium]; if (!_0x8e1c02 || !_0x8e1c02.d || !_0x8e1c02.at) { return; } let _0x8e1c03 = _0x1fc950 && _0x1fc950.debate && _0x1fc950.debate.id === _0x8e1c02.d.id ? _0x1fc950.debate : _0x8e1c02.d; let _0x8e1c04 = _0x8e1c02.ids || []; let _0x8e1c05 = _0x8e1c01.closest(".thread, .screen, .sheet") || document; _0x8e1c05.querySelectorAll(".debate-vs .debate-side[data-user], .db-podium-u[data-user]").forEach(_0x8e1c06 => { let _0x8e1c07 = _0x8e1c06.dataset.user; let _0x8e1c08 = _0x8e1c06.querySelector(":scope > .vs-call"); if (!_0x8e1c04.includes(_0x8e1c07)) { if (_0x8e1c08) { _0x8e1c08.remove(); } return; } let _0x8e1c09 = _0x8e1c03.status !== "active" ? true : !_0x8e1c03.pausedAt && (_0x8e1c03.turnHolder ? _0x8e1c03.turnHolder === _0x8e1c07 : _0x8e1c07 === _0x8e1c03.creatorId || _0x8e1c07 === _0x8e1c03.opponentId); let _0x8e1c0a = _0x8e1c09 ? "live" : "muted"; if (!_0x8e1c08) { _0x8e1c08 = document.createElement("span"); _0x8e1c06.insertBefore(_0x8e1c08, _0x8e1c06.firstChild); } if (_0x8e1c08.dataset.st !== _0x8e1c0a) { _0x8e1c08.dataset.st = _0x8e1c0a; _0x8e1c08.className = "vs-call " + _0x8e1c0a; _0x8e1c08.innerHTML = _0x8e1c09 ? _0x50010e.phone : _0x50010e.micOff; _0x8e1c08.title = _0x8e1c09 ? "In the call — can speak" : "In the call — muted until it’s their turn"; } }); }); } catch {} try { let _0x8e1d01 = document.getElementById("roomPins"); let _0x8e1d02 = _0x1fc950 && _0x1fc950.roomId; if (_0x8e1d01 && _0x8e1d02 && _0x8e1d01.dataset.busy !== "1" && (_0x8e1d01.dataset.room !== _0x8e1d02 || Date.now() - Number(_0x8e1d01.dataset.at || 0) > 20000)) { _0x8e1d01.dataset.busy = "1"; _0x8e1d01.dataset.room = _0x8e1d02; _0x34bcfe.from("messages").select("id,body,created_at").eq("room_id", _0x8e1d02).eq("pinned", true).order("created_at", { ascending: false }).limit(1).then(_0x8e1d03 => { _0x8e1d01.dataset.busy = ""; _0x8e1d01.dataset.at = String(Date.now()); let _0x8e1d04 = _0x8e1d03 && _0x8e1d03.data && _0x8e1d03.data[0]; if (!_0x8e1d04) { _0x8e1d01.innerHTML = ""; _0x8e1d01.dataset.mid = ""; return; } if (_0x8e1d01.dataset.mid === _0x8e1d04.id) { return; } _0x8e1d01.dataset.mid = _0x8e1d04.id; let _0x8e1d05 = _0x2e6c84() && _0x2e6c84().isAdmin; _0x8e1d01.innerHTML = "<div class=\"room-pin\"><span class=\"pin-ic\">" + _0x50010e.pin + "</span><div class=\"rp-main\"><div class=\"pin-k\">Overwatch broadcast</div><div class=\"rp-t\">" + _0x76f895(String(_0x8e1d04.body || "").replace(/^@everyone\s*/i, "")) + "</div></div>" + (_0x8e1d05 ? "<button class=\"rp-x\" title=\"Unpin\" aria-label=\"Unpin\">" + _0x50010e.close + "</button>" : "") + "</div>"; let _0x8e1d06 = _0x8e1d01.querySelector(".rp-main"); if (_0x8e1d06) { _0x8e1d06.onclick = () => _0x8e1d01.querySelector(".room-pin").classList.toggle("open"); } let _0x8e1d07 = _0x8e1d01.querySelector(".rp-x"); if (_0x8e1d07) { _0x8e1d07.onclick = _0x8e1d08 => { _0x8e1d08.stopPropagation(); _0x5295a4.admin2.pin(_0x8e1d04.id, false).then(() => { _0x8e1d01.innerHTML = ""; _0x8e1d01.dataset.mid = ""; _0x8e1d01.dataset.at = "0"; _0x25604e("Unpinned", _0x50010e.pin); }).catch(() => _0x25604e("Could not unpin")); }; } }, () => { _0x8e1d01.dataset.busy = ""; }); } } catch {} try { let _0x8e1e01 = window.__mxNexusId || ""; if (!_0x8e1e01) { try { _0x8e1e01 = localStorage.getItem("mx.nexusRoomId") || ""; } catch {} } if (_0x1fc950 && _0x1fc950.key === "world" && _0x36110d(_0x1fc950.roomId)) { _0x8e1e01 = _0x1fc950.roomId; } if (_0x36110d(_0x8e1e01) && window.__mxNexusId !== _0x8e1e01) { window.__mxNexusId = _0x8e1e01; try { localStorage.setItem("mx.nexusRoomId", _0x8e1e01); } catch {} } if (!_0x36110d(_0x8e1e01) && !window.__mxNexusLookup && _0x58d4b5() && _0x34bcfe) { window.__mxNexusLookup = 1; _0x34bcfe.from("rooms").select("id").eq("slug", "world").maybeSingle().then(_0x8e1e0a => { let _0x8e1e0b = _0x8e1e0a && _0x8e1e0a.data && _0x8e1e0a.data.id; if (_0x36110d(_0x8e1e0b)) { window.__mxNexusId = _0x8e1e0b; try { localStorage.setItem("mx.nexusRoomId", _0x8e1e0b); } catch {} } else { setTimeout(() => { window.__mxNexusLookup = 0; }, 30000); } }, () => { setTimeout(() => { window.__mxNexusLookup = 0; }, 30000); }); } let _0x8e1e02 = (_0x13913b.notifications || []).some(_0x8e1e03 => _0x8e1e03 && !_0x8e1e03.read && (_0x8e1e03.type === "reply" || _0x8e1e03.type === "tag" || _0x8e1e03.type === "everyone") && _0x8e1e03.entity && _0x8e1e03.entity.room_id === _0x8e1e01); if (_0x8e1e02 && _0x13913b.screen === "nexus" && !document.hidden) { _0x5d0e02(_0x8e1e01); _0x8e1e02 = false; } let _0x8e1e04 = document.querySelector("#botnav [data-nav=\"nexus\"]"); if (_0x8e1e04) { let _0x8e1e05 = _0x8e1e04.querySelector(".fd-dot"); if (_0x8e1e02 && !_0x8e1e05) { _0x8e1e05 = document.createElement("i"); _0x8e1e05.className = "fd-dot"; _0x8e1e04.appendChild(_0x8e1e05); } else if (!_0x8e1e02 && _0x8e1e05) { _0x8e1e05.remove(); } } } catch {} let _0x8e1a06 = _0x1f1dd4("thDebates"); if (!_0x8e1a06) { return; } _0x8e1a06.classList.toggle("is-live", _0x8e1a01 > 0); let _0x8e1a07 = _0x8e1a06.querySelector(".dlb-live"); if (_0x8e1a01 > 0) { if (!_0x8e1a07) { _0x8e1a07 = document.createElement("span"); _0x8e1a07.className = "dlb-live"; _0x8e1a06.appendChild(_0x8e1a07); } _0x8e1a07.textContent = _0x8e1a01 > 9 ? "9+" : String(_0x8e1a01); _0x8e1a06.title = _0x8e1a01 + " live debate" + (_0x8e1a01 === 1 ? "" : "s"); } else if (_0x8e1a07) { _0x8e1a07.remove(); _0x8e1a06.title = "Debates"; } }; setInterval(_0x8e1a02, 20000); setInterval(_0x8e1a05, 1500); { let _0x8e1a0z = _0x1f1dd4("botnav"); if (_0x8e1a0z && window.MutationObserver) { new MutationObserver(() => { try { _0x8e1a05(); } catch {} }).observe(_0x8e1a0z, { childList: true }); } let _0x8e1a14 = _0x1f1dd4("s-connect"); if (_0x8e1a14 && window.MutationObserver) { new MutationObserver(() => { try { _0x8e1a05(); } catch {} }).observe(_0x8e1a14, { childList: true }); } } document.addEventListener("visibilitychange", _0x8e1a02); setTimeout(_0x8e1a02, 2500); } { let _0x7e2a0c = _0x5295a4.messages.send; _0x5295a4.messages.send = async function () { let _0x7e2a0d = await _0x7e2a0c.apply(this, arguments); if (_0x7e2a00 === true) { _0x7e2a00 = false; try { localStorage.setItem("mx.nexusTip." + (_0x2e6c84() && _0x2e6c84().id || ""), "1"); localStorage.removeItem("mx.walk"); } catch {} _0x7e2a02(); _0x25604e("You’re in — go explore!"); } return _0x7e2a0d; }; } { let _0x9d4e11 = _0x1f1dd4("nexusBackBtn"); if (_0x9d4e11) { _0x9d4e11.innerHTML = _0x50010e.back; _0x9d4e11.onclick = () => { _0x13913b.screen = "feed"; _0x24efc1(); _0x1858d8(); _0x19d9b7(); }; } } { let _0x9d4e01 = _0x1f1dd4("installBtn"); if (_0x9d4e01) { _0x9d4e01.innerHTML = _0x50010e.download; let _0x9d4e02 = () => { _0x9d4e01.style.display = _0x38064e.standalone() ? "none" : ""; }; _0x9d4e02(); _0x9d4e01.onclick = () => _0x2a5472(); window.addEventListener("appinstalled", () => { _0x9d4e01.style.display = "none"; }); } }
       _0x1f1dd4("notifBtn").onclick = _0x13348b;
       _0x1f1dd4("msgBarBtn").innerHTML = _0x50010e.dm + "<span>Messages</span>";
       _0x1f1dd4("msgBarBtn").onclick = () => {
@@ -44738,7 +44855,7 @@ ${_}`;
         _0x378755.querySelectorAll("[data-fl-act]").forEach(_0x31ef94 => _0x31ef94.onclick = async () => {
           let _0x523afc = _0x31ef94.dataset.flAct;
           if (_0x523afc === "leave") {
-            _0x3f85fd("Are you sure you want to leave the debate? Leaving ends it and counts as a loss for you" + (_0x548741.ranked ? " — and you lose ELO." : "."), async () => {
+            _0x3f85fd("Are you sure you want to leave the debate? It ends now and counts as a loss" + (_0x548741.ranked ? ", and you will lose ELO." : "."), async () => {
               try {
                 let { error: _0x6b1e11 } = await _0x34bcfe.rpc("leave_debate", { d_id: _0x548741.id });
                 if (_0x6b1e11) {
