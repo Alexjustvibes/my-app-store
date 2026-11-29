@@ -1,4 +1,4 @@
-const CACHE = 'devrequests-v3';
+const CACHE = 'devrequests-v4';
 const ASSETS = ['index.html', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

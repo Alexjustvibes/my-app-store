@@ -35,7 +35,9 @@
   .req-top { display:flex; gap:8px; align-items:flex-start; }
   .req-t { font-weight:600; flex:1; word-break:break-word; }
   .chip { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; border-radius:999px; padding:3px 8px; white-space:nowrap; }
+  .s-pending { background:#2a2a3a; color:#c4b5fd; }
   .s-queued { background:#2a3a1c; color:var(--muted); }
+  .req-acts .accept { background:linear-gradient(140deg,var(--accent),var(--accent2)); color:#0d1405; border:none; font-weight:700; }
   .s-working { background:#3b3412; color:#facc15; }
   .s-done { background:#1f3b12; color:var(--accent); }
   .s-failed, .s-rejected { background:#3b1414; color:var(--danger); }
@@ -80,7 +82,7 @@
     <textarea id="details" maxlength="4000" placeholder="Which screen, what it does now, what it should do instead. The more specific, the better the result."></textarea>
     <button class="btn" id="sendBtn">Submit request</button>
     <div class="err" id="sendErr"></div>
-    <p class="note" style="margin-top:6px">Claude picks up new requests about once an hour and ships them to maintrix.online automatically. Anything that would change the database, sign-in or security is declined.</p>
+    <p class="note" style="margin-top:6px">An admin reviews each request. Once it’s accepted, Claude makes the change and ships it to maintrix.online, and you get a Maintrix notification when it’s done. Anything that would change the database, sign-in or security is declined.</p>
   </div>
   <h2>Requests</h2>
   <div id="list"><div class="empty">Loading…</div></div>
@@ -151,7 +153,8 @@
   }
 
   const ago = t => { const s = (Date.now() - new Date(t)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; return new Date(t).toLocaleDateString(); };
-  const label = { queued: 'Queued', working: 'Working', done: 'Shipped', failed: 'Failed', rejected: 'Declined' };
+  const label = { pending: 'Awaiting approval', queued: 'Accepted', working: 'Working', done: 'Shipped', failed: 'Failed', rejected: 'Declined' };
+  let isAdmin = false;
 
   async function load() {
     try {
@@ -165,13 +168,32 @@
           <div class="req-meta">${esc(who)} · ${ago(r.created_at)}${r.finished_at ? ' · finished ' + ago(r.finished_at) : ''}</div>
           <div class="req-d">${esc(r.details)}</div>
           ${r.result ? `<div class="req-r">${esc(r.result)}</div>` : ''}
-          <div class="req-acts">${link}${r.status === 'done' && !r.revert_of ? `<button data-undo="${esc(r.id)}">Undo this change</button>` : ''}${mine && r.status === 'queued' ? `<button class="danger" data-cancel="${esc(r.id)}">Cancel</button>` : ''}</div>
+          <div class="req-acts">${isAdmin && r.status === 'pending' ? `<button class="accept" data-accept="${esc(r.id)}">Accept</button><button class="danger" data-decline="${esc(r.id)}">Decline</button>` : ''}${link}${r.status === 'done' && !r.revert_of ? `<button data-undo="${esc(r.id)}">Undo this change</button>` : ''}${mine && (r.status === 'pending' || r.status === 'queued') ? `<button class="danger" data-cancel="${esc(r.id)}">Cancel</button>` : ''}</div>
         </div>`;
       }).join('') : '<div class="empty">No requests yet.</div>';
       $('list').querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
         if (!confirm('Cancel this request?')) return;
         b.disabled = true;
         try { await api('dev_requests?id=eq.' + encodeURIComponent(b.dataset.cancel), { method: 'DELETE' }); } catch (e) { alert(e.message); }
+        load();
+      });
+      $('list').querySelectorAll('[data-accept]').forEach(b => b.onclick = async () => {
+        const r = rows.find(x => x.id === b.dataset.accept);
+        if (!r || !confirm('Accept “' + r.title + '”? Claude will make this change and ship it to maintrix.online.')) return;
+        b.disabled = true;
+        try {
+          const res = await api('rpc/accept_dev_request', { method: 'POST', body: JSON.stringify({ p_id: r.id }) });
+          if (res && res.fired === false) alert('Accepted. Claude couldn’t be started automatically yet, so it will run the next time the routine runs.');
+        } catch (e) { alert(e.message); }
+        load();
+      });
+      $('list').querySelectorAll('[data-decline]').forEach(b => b.onclick = async () => {
+        const r = rows.find(x => x.id === b.dataset.decline);
+        if (!r) return;
+        const reason = prompt('Decline “' + r.title + '”? Optionally tell them why:', '');
+        if (reason === null) return;
+        b.disabled = true;
+        try { await api('rpc/decline_dev_request', { method: 'POST', body: JSON.stringify({ p_id: r.id, p_reason: reason }) }); } catch (e) { alert(e.message); }
         load();
       });
       $('list').querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => {
@@ -194,10 +216,12 @@
     if (!session) { show('signin', true); show('notdev', false); show('main', false); setupCaptcha(); return; }
     show('signin', false);
     try {
-      const [isDev, prof] = await Promise.all([
+      const [isDev, prof, adm] = await Promise.all([
         api('rpc/is_dev', { method: 'POST', body: '{}' }),
-        api('profiles?select=name,handle&id=eq.' + encodeURIComponent(session.user_id))
+        api('profiles?select=name,handle&id=eq.' + encodeURIComponent(session.user_id)),
+        api('rpc/is_admin', { method: 'POST', body: '{}' }).catch(() => false)
       ]);
+      isAdmin = adm === true;
       me = prof && prof[0];
       if (!isDev) { $('meHandle').textContent = me && me.handle ? '@' + me.handle : 'your account'; show('notdev', true); show('main', false); return; }
       show('notdev', false); show('main', true);
