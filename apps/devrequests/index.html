@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dev Requests">
 <meta name="theme-color" content="#0d1405">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://dvrcrwyjqlrowsnevduz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://dvrcrwyjqlrowsnevduz.supabase.co; frame-src https://challenges.cloudflare.com; child-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -62,7 +62,8 @@
   <input id="email" type="email" autocomplete="email" inputmode="email" spellcheck="false">
   <label for="pass">Password</label>
   <input id="pass" type="password" autocomplete="current-password">
-  <button class="btn" id="inBtn">Sign in</button>
+  <div id="capBox" style="min-height:70px;margin:2px 0 12px;display:flex;justify-content:center"></div>
+  <button class="btn" id="inBtn" disabled>Sign in</button>
   <div class="err" id="inErr"></div>
 </section>
 
@@ -98,6 +99,33 @@
 
   const save = s => { session = s; if (s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); };
   const keep = d => ({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000, user_id: d.user && d.user.id });
+
+  // Human check: the project's Auth requires a Cloudflare Turnstile token on password sign-in,
+  // using the same site key Maintrix reads from app_config.
+  let capToken = null, capWidget = null;
+  const loadTurnstile = () => window.turnstile ? Promise.resolve() : new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true; s.onerror = () => fail(new Error('Couldn’t load the human check — check your connection'));
+    s.onload = () => { const t0 = Date.now(); (function wait() { if (window.turnstile) return ok(); if (Date.now() - t0 > 10000) return fail(new Error('The human check didn’t load')); setTimeout(wait, 50); })(); };
+    document.head.appendChild(s);
+  });
+  async function setupCaptcha() {
+    if (capWidget !== null) { try { window.turnstile.reset(capWidget); } catch {} capToken = null; $('inBtn').disabled = true; return; }
+    try {
+      const r = await fetch(URL_ + '/rest/v1/app_config?select=captcha_site_key&id=eq.1', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+      const cfg = r.ok ? (await r.json())[0] : null;
+      const siteKey = cfg && cfg.captcha_site_key;
+      if (!siteKey) { $('capBox').style.display = 'none'; $('inBtn').disabled = false; return; }
+      await loadTurnstile();
+      capWidget = window.turnstile.render('#capBox', {
+        sitekey: siteKey, action: 'signin', theme: 'dark',
+        callback: t => { capToken = t; $('inBtn').disabled = false; },
+        'expired-callback': () => { capToken = null; $('inBtn').disabled = true; },
+        'error-callback': () => { capToken = null; $('inBtn').disabled = true; $('inErr').textContent = 'The human check failed — reload and try again.'; }
+      });
+    } catch (e) { $('inErr').textContent = e.message; }
+  }
 
   async function auth(grant, body) {
     const r = await fetch(URL_ + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -163,7 +191,7 @@
   async function render() {
     clearInterval(timer);
     show('outBtn', !!session);
-    if (!session) { show('signin', true); show('notdev', false); show('main', false); return; }
+    if (!session) { show('signin', true); show('notdev', false); show('main', false); setupCaptcha(); return; }
     show('signin', false);
     try {
       const [isDev, prof] = await Promise.all([
@@ -183,8 +211,10 @@
   $('inBtn').onclick = async () => {
     $('inErr').textContent = '';
     $('inBtn').disabled = true;
-    try { save(await auth('password', { email: $('email').value.trim(), password: $('pass').value })); $('pass').value = ''; render(); }
-    catch (e) { $('inErr').textContent = e.message; }
+    const body = { email: $('email').value.trim(), password: $('pass').value };
+    if (capToken) body.gotrue_meta_security = { captcha_token: capToken };
+    try { save(await auth('password', body)); $('pass').value = ''; render(); }
+    catch (e) { $('inErr').textContent = e.message; setupCaptcha(); return; }
     $('inBtn').disabled = false;
   };
   $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('inBtn').click(); });
