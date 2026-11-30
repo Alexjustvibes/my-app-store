@@ -158,7 +158,7 @@
 
   async function load() {
     try {
-      const rows = await api('dev_requests?select=id,title,details,status,result,commit_url,created_by,created_at,finished_at,revert_of,author:profiles(name,handle)&order=created_at.desc&limit=60');
+      const rows = await api('dev_requests?select=id,title,details,status,result,commit_url,created_by,created_at,finished_at,revert_of,author:profiles!dev_requests_created_by_fkey(name,handle)&order=created_at.desc&limit=60');
       $('list').innerHTML = rows.length ? rows.map(r => {
         const who = r.author ? (r.author.handle ? '@' + r.author.handle : r.author.name) : 'someone';
         const link = /^https:\/\/github\.com\//.test(r.commit_url || '') ? `<a href="${esc(r.commit_url)}" target="_blank" rel="noopener">View change</a>` : '';
