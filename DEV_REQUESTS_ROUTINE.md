@@ -84,7 +84,8 @@ commits make the revert conflict, revert by hand only the parts that belong to t
 - Mobile first: the main audience uses Maintrix as an iPhone home-screen app at ~390 px wide.
 
 ### Verify before publishing
-1. `node --check app.js` must pass.
+1. `node --check app.js` and `node --check sw.js` must both pass. Run them again after step 3, which
+   rewrites `sw.js`: matching hashes do not prove the file parses.
 2. Bump the cache-busting id: change the `?v=<id>` on **both** `app.css` and `app.js` in
    `index.html` and the matching `app.css?v=` / `app.js?v=` keys in the `INTEGRITY` map in
    `sw.js` to a new 8-hex-char id (e.g. the first 8 chars of a fresh sha256).
