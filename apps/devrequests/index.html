@@ -82,7 +82,7 @@
     <textarea id="details" maxlength="4000" placeholder="Which screen, what it does now, what it should do instead. The more specific, the better the result."></textarea>
     <button class="btn" id="sendBtn">Submit request</button>
     <div class="err" id="sendErr"></div>
-    <p class="note" style="margin-top:6px">An admin reviews each request. Once it’s accepted, Claude makes the change and ships it to maintrix.online, and you get a Maintrix notification when it’s done. Anything that would change the database, sign-in or security is declined.</p>
+    <p class="note" style="margin-top:6px">The owner reviews each request. Once it’s accepted, Claude makes the change and ships it to maintrix.online, and you get a Maintrix notification when it’s done. Anything that would change the database, sign-in or security is declined.</p>
   </div>
   <h2>Requests</h2>
   <div id="list"><div class="empty">Loading…</div></div>
@@ -154,7 +154,7 @@
 
   const ago = t => { const s = (Date.now() - new Date(t)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; return new Date(t).toLocaleDateString(); };
   const label = { pending: 'Awaiting approval', queued: 'Accepted', working: 'Working', done: 'Shipped', failed: 'Failed', rejected: 'Declined' };
-  let isAdmin = false;
+  let canApprove = false;
 
   async function load() {
     try {
@@ -168,7 +168,7 @@
           <div class="req-meta">${esc(who)} · ${ago(r.created_at)}${r.finished_at ? ' · finished ' + ago(r.finished_at) : ''}</div>
           <div class="req-d">${esc(r.details)}</div>
           ${r.result ? `<div class="req-r">${esc(r.result)}</div>` : ''}
-          <div class="req-acts">${isAdmin && r.status === 'pending' ? `<button class="accept" data-accept="${esc(r.id)}">Accept</button><button class="danger" data-decline="${esc(r.id)}">Decline</button>` : ''}${link}${r.status === 'done' && !r.revert_of ? `<button data-undo="${esc(r.id)}">Undo this change</button>` : ''}${mine && (r.status === 'pending' || r.status === 'queued') ? `<button class="danger" data-cancel="${esc(r.id)}">Cancel</button>` : ''}</div>
+          <div class="req-acts">${canApprove && r.status === 'pending' ? `<button class="accept" data-accept="${esc(r.id)}">Accept</button><button class="danger" data-decline="${esc(r.id)}">Decline</button>` : ''}${link}${r.status === 'done' && !r.revert_of ? `<button data-undo="${esc(r.id)}">Undo this change</button>` : ''}${mine && (r.status === 'pending' || r.status === 'queued') ? `<button class="danger" data-cancel="${esc(r.id)}">Cancel</button>` : ''}</div>
         </div>`;
       }).join('') : '<div class="empty">No requests yet.</div>';
       $('list').querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
@@ -219,9 +219,9 @@
       const [isDev, prof, adm] = await Promise.all([
         api('rpc/is_dev', { method: 'POST', body: '{}' }),
         api('profiles?select=name,handle&id=eq.' + encodeURIComponent(session.user_id)),
-        api('rpc/is_admin', { method: 'POST', body: '{}' }).catch(() => false)
+        api('rpc/can_approve_dev_requests', { method: 'POST', body: '{}' }).catch(() => false)
       ]);
-      isAdmin = adm === true;
+      canApprove = adm === true;
       me = prof && prof[0];
       if (!isDev) { $('meHandle').textContent = me && me.handle ? '@' + me.handle : 'your account'; show('notdev', true); show('main', false); return; }
       show('notdev', false); show('main', true);

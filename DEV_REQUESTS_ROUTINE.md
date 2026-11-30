@@ -3,14 +3,14 @@
 This file is read by the scheduled Claude routine that ships Maintrix change requests. Other
 developers submit requests in the **Dev Requests** app (`apps/devrequests/`); they land in the
 Supabase table `public.dev_requests` (project ref `dvrcrwyjqlrowsnevduz`, schema in
-`maintrix-rebuild/phase7-dev-requests.sql` and `phase8-dev-requests-approval.sql`). New requests
-start as `pending`; an admin accepts them in the app, which moves them to `queued` and starts this
+`maintrix-rebuild/phase7-dev-requests.sql` plus phases 8 and 9 beside it). New requests
+start as `pending`; the owner accepts them in the app, which moves them to `queued` and starts this
 routine through its API trigger. Each run picks up `queued` requests, makes the change in this
 repo, publishes it to `main` (GitHub Pages deploys maintrix.online from `main`), and records the
 outcome on the request. Setting the final status notifies the requester automatically (a database
 trigger), so you don't need to notify anyone yourself.
 
-Only work on `queued` requests — never `pending` ones, which an admin hasn't accepted. Acceptance
+Only work on `queued` requests — never `pending` ones, which the owner hasn't accepted. Acceptance
 is the only review: whatever you push to `main` is live for every Maintrix user within about a
 minute. Work accordingly — small, careful, verified changes only.
 
