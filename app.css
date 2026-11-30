@@ -61,3 +61,8 @@ html:not(.desktop) #app.mx-composing:not(.thread-open) #view>.screen#s-nexus{pad
 .mx-bdg-note{margin-left:8px;font-size:10.5px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--dim);opacity:.9}
 /* auth: the horizon glow is wider than the screen — never let the page pan sideways */
 #supaAuth{overflow-x:hidden}
+/* Dev request 7c2fdc2e (@its5himself): lock the sign-in / create-account screen so it
+   doesn't scroll or bounce up and down, and give the "#1 Intellectual Social Media
+   Platform" claim a fresh (sans-serif) typeface. */
+#supaAuth{overflow-y:hidden}
+.sa-claim{font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal}
