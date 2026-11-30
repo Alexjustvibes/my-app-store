@@ -66,3 +66,12 @@ html:not(.desktop) #app.mx-composing:not(.thread-open) #view>.screen#s-nexus{pad
    Platform" claim a fresh (sans-serif) typeface. */
 #supaAuth{overflow-y:hidden}
 .sa-claim{font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal}
+/* sign-in / create-account: stay still when the form fits; scroll (no bounce, no scrollbar line) only when it
+   doesn't, so nothing is unreachable on short screens or with the keyboard open. The horizon glow is clipped
+   by .auth-clip, so decoration alone never makes the page scroll. */
+#supaAuth{overflow-y:auto;overscroll-behavior:none;scrollbar-width:none}
+#supaAuth::-webkit-scrollbar{display:none}
+#supaAuth>.auth-clip{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#supaAuth>*{flex-shrink:0}
+/* messages stay on screen even when the form is taller than it */
+#supaAuth>#saStatus:not(:empty){position:sticky;bottom:8px;z-index:3;padding:8px 12px;border-radius:12px;background:#1a0b0ef2}
