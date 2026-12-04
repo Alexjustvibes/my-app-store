@@ -1,4 +1,4 @@
-// The build id and the precache manifest are stamped in by build.mjs â€” every build gets a fresh
+// The build id and the precache manifest are stamped in by build.mjs — every build gets a fresh
 // cache name automatically, and INTEGRITY maps each precached path (app, styles, worker,
 // icons, self-hosted fonts) to the SHA-256 of the exact bytes that build emitted.
 const CACHE = 'maintrix-mx1204b';
@@ -29,23 +29,23 @@ self.addEventListener('activate', e => {
     Promise.all(keys.filter(k => k.startsWith('maintrix-') && k !== CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
-// cache:'no-store' matters here â€” without it, "network first" can still be silently satisfied
+// cache:'no-store' matters here — without it, "network first" can still be silently satisfied
 // by the *browser's own* HTTP cache (not this service worker's cache) if the static host didn't
 // send strict no-cache headers, so a real deploy could sit invisible behind a stale HTTP-cached
 // copy even though this code always calls fetch(). Forcing no-store means every fetch this SW
 // makes genuinely hits the network.
 self.addEventListener('fetch', e => {
-  // only this origin's GETs â€” API/storage/relay traffic goes straight to the network untouched
+  // only this origin's GETs — API/storage/relay traffic goes straight to the network untouched
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
-  // the site root also hosts other folders (the app store under store/, its apps under apps/) â€”
+  // the site root also hosts other folders (the app store under store/, its apps under apps/) —
   // this worker leaves them to their own workers and the network
   { const p = new URL(e.request.url).pathname, sc = new URL(self.registration.scope).pathname; if (p.startsWith(sc + 'apps/') || p.startsWith(sc + 'store/')) return; }
   e.respondWith(fetch(e.request, { cache: 'no-store' }).catch(() => caches.match(e.request).then(hit => hit || (e.request.mode === 'navigate' ? caches.match('index.html') : undefined))));
 });
 
-// â”€â”€ Web Push â”€â”€
+// ── Web Push ──
 // Every push MUST show a notification (Chrome and iOS both penalize silent
-// pushes), even if the app is in the foreground â€” the in-app bell already
+// pushes), even if the app is in the foreground — the in-app bell already
 // dedupes there.
 self.addEventListener('push', e => {
   let d = {};
@@ -62,7 +62,7 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(title, opts));
 });
 
-// Tap â†’ focus an open Maintrix window and route it, else open one.
+// Tap → focus an open Maintrix window and route it, else open one.
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const rel = (e.notification.data && e.notification.data.url) || './';
@@ -82,6 +82,6 @@ self.addEventListener('notificationclick', e => {
   })());
 });
 
-// Endpoint rotated by the browser â€” the page re-syncs on next open, and the
+// Endpoint rotated by the browser — the page re-syncs on next open, and the
 // old row is pruned server-side when it 404s. Nothing to do here but note it.
 self.addEventListener('pushsubscriptionchange', () => {});
