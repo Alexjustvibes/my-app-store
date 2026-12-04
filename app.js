@@ -23123,6 +23123,15 @@ ${_}`;
         if (/not_your_turn/.test(_0xf6bf00)) {
           return "Wait for your turn — the other side has the floor";
         }
+        if (/spectator_debate_room/.test(_0xf6bf00)) {
+          return "Only the debaters talk here — chat in Spectator chat";
+        }
+        if (/debater_spectator_chat/.test(_0xf6bf00)) {
+          return "Debaters can read the spectator chat but not post in it";
+        }
+        if (/debate_edit_locked/.test(_0xf6bf00)) {
+          return "You can only edit messages from your current turn";
+        }
         if (/muted/i.test(_0xf6bf00)) {
           _0x539618();
           return "You’re muted and can’t post yet";
@@ -25434,8 +25443,17 @@ ${_}`;
             await _0x5295a4.debates.vote(_0x3d70f3.id, _0x491dd4.dataset.vote);
             _0x25604e("Vote cast");
             _0xa75834(_0x3d70f3);
-          } catch {
-            _0x25604e("Could not vote");
+            // all turns done + a winner -> the server ends the debate on this vote
+            let _mxEnded = await _0x5295a4.debates.get(_0x3d70f3.id).catch(() => null);
+            if (_mxEnded && _mxEnded.status === "ended") {
+              _0x5e3d0f.debate = _mxEnded;
+              if (_0x1fc950 && _0x1fc950.key === _0x5e3d0f.key) {
+                _0x1a072e();
+              }
+              _0x1176d(_mxEnded);
+            }
+          } catch (_mxVoteErr) {
+            _0x25604e(/Debaters can|Voting is closed|Vote for one/.test(String(_mxVoteErr && _mxVoteErr.message || "")) ? _mxVoteErr.message : "Could not vote");
           }
           _0x491dd4.disabled = false;
         });
@@ -25836,6 +25854,23 @@ ${_}`;
           });
         }
       }
+      // Debaters can only edit their own messages from the turn they're in right now.
+      function _mxCanEditHere(_mxCtx, _mxMsg) {
+        let _mxD = _mxCtx && _mxCtx.kind === "debate" && _mxCtx.debate;
+        if (!_mxD) {
+          return true;
+        }
+        _mxD = _0x572f89[_mxD.id] || _mxD;
+        let _mxMe = _0x2e6c84() && _0x2e6c84().id;
+        if (_mxMe !== _mxD.creatorId && _mxMe !== _mxD.opponentId) {
+          return true;
+        }
+        if (_mxD.status !== "active" || _mxD.turnHolder !== _mxMe || _mxD.pausedAt || !_mxD.turnStartedAt) {
+          return false;
+        }
+        let _mxAt = _mxMsg && _mxMsg.created_at ? new Date(_mxMsg.created_at).getTime() : Date.now();
+        return _mxAt >= new Date(_mxD.turnStartedAt).getTime() - 1000;
+      }
       function _0x55da55(_0x373a34, _0x19d230, _0xc15781, _0x32d3e8, _0x4f13dc) {
         document.querySelectorAll(".msg-menu").forEach(_0x284e80 => _0x284e80.remove());
         let _0x1bf0c3 = _0xc15781.a === _0x2e6c84().name || _0x2e6c84() && _0xc15781.a === _0x2e6c84().id;
@@ -25861,7 +25896,9 @@ ${_}`;
           _0x4062e3.push(_0x10ec13("save", _0x50010e.pin, _0x5a8d07(_0xc15781.id) ? "Remove from saved" : "Save message"));
         }
         if (_0x1bf0c3) {
-          _0x551a36.push(_0x10ec13("edit", _0x50010e.edit, "Edit"));
+          if (_mxCanEditHere(_0x4f13dc, _0xc15781)) {
+            _0x551a36.push(_0x10ec13("edit", _0x50010e.edit, "Edit"));
+          }
           _0x551a36.push(_0x10ec13("del", _0x50010e.trash, "Delete", "danger"));
         } else if (_0x2e6c84().isAdmin) {
           _0x65d3df.push(_0x10ec13("del", _0x50010e.trash, "Delete (admin)", "danger"));
@@ -26526,7 +26563,7 @@ ${_}`;
           return "Human check didn’t finish — try again";
         } else if (/already over/.test(_0x32b756)) {
           return "That step already happened";
-        } else if (/not your turn|Waiting for your opponent|muted|Topic must|stance must|No streak|not allowed/i.test(_0x32b756)) {
+        } else if (/not your turn|Waiting for your opponent|muted|Topic must|stance must|No streak|not allowed|already in 3 debates/i.test(_0x32b756)) {
           return _0x32b756;
         } else {
           return "Something went wrong — try again";
@@ -27583,11 +27620,15 @@ ${_}`;
         let _0x1edfeb = _0x1f1dd4("dmList");
         if (_0x1edfeb) {
           try {
-            let [_0x29452e, _0x50735f] = await Promise.all([_0x5295a4.dm.list(), _0x58d4b5() && _0x5295a4.groups ? _0x5295a4.groups.list().catch(() => []) : Promise.resolve([])]);
+            let [_0x29452e, _0x50735f, _mxDmReq] = await Promise.all([_0x5295a4.dm.list(), _0x58d4b5() && _0x5295a4.groups ? _0x5295a4.groups.list().catch(() => []) : Promise.resolve([]), _0x5295a4.social.incomingDmIds().catch(() => null)]);
             if (!_0x1f1dd4("dmList")) {
               return;
             }
-            let _0x51a77e = _0x13913b.closedDms || [];
+            // DM requests stay under "DM requests" until accepted — not in the conversation list
+            if (Array.isArray(_mxDmReq)) {
+              _0x13913b.dmRequests = _mxDmReq;
+            }
+            let _0x51a77e = (_0x13913b.closedDms || []).concat(_0x13913b.dmRequests || []);
             let _0x817ec9 = _0x4c1246();
             let _0x15e909 = _0x2e6c84() && _0x2e6c84().id;
             let _0x588d00 = _0x13913b.drafts || {};
@@ -28471,7 +28512,11 @@ ${_}`;
       function _0x36f957(_0x5690b4) {
         let _0x253778 = _0x1f1dd4("s-feed");
         let _0x20394c = _0x13913b.feedSort === "new" ? "new" : "top";
-        _0x253778.innerHTML = "<div class=\"searchbar\" style=\"margin:12px 16px 8px\">" + _0x50010e.search + "<input id=\"feedSearch\" placeholder=\"Search posts or #hashtags\" value=\"" + _0x203a06(_0x5690b4 || "") + "\"></div><div class=\"segmented feed-sort\" id=\"feedSort\"><button data-fs=\"top\" class=\"" + (_0x20394c === "top" ? "on" : "") + "\">" + _0x50010e.flame + " Top</button><button data-fs=\"new\" class=\"" + (_0x20394c === "new" ? "on" : "") + "\">" + _0x50010e.clock + " Newest</button></div><div id=\"feedList\">" + _0x1cf81d(3) + "</div>";
+        _0x253778.innerHTML = "<div class=\"searchbar\" style=\"margin:12px 16px 8px\">" + _0x50010e.search + "<input id=\"feedSearch\" placeholder=\"Search posts or #hashtags\" value=\"" + _0x203a06(_0x5690b4 || "") + "\"></div><div class=\"segmented feed-sort\" id=\"feedSort\"><button data-fs=\"top\" class=\"" + (_0x20394c === "top" ? "on" : "") + "\">" + _0x50010e.flame + " Top</button><button data-fs=\"new\" class=\"" + (_0x20394c === "new" ? "on" : "") + "\">" + _0x50010e.clock + " Newest</button></div><div id=\"feedList\">" + _0x1cf81d(3) + "</div><button class=\"mx-fab\" id=\"mxFeedFab\" title=\"Create post\" aria-label=\"Create post\">" + _0x50010e.plus + "</button>";
+        _0x1f1dd4("mxFeedFab").onclick = () => {
+          _0x33994b.play("tap");
+          _0x50df2d();
+        };
         _0x1f1dd4("feedSort").querySelectorAll("[data-fs]").forEach(_0x438f79 => _0x438f79.onclick = () => {
           if (_0x13913b.feedSort !== _0x438f79.dataset.fs) {
             _0x13913b.feedSort = _0x438f79.dataset.fs;
@@ -44620,7 +44665,7 @@ ${_}`;
           let _0x2e9c1d = _0x5568d4();
           let _0x4b7093 = _0x528cdd.querySelector("[data-tp-note]");
           if (_0x4b7093) {
-            _0x4b7093.textContent = "You each get " + _0x2e9c1d.turns + " turns of " + _0x31ac0f(_0x2e9c1d.secs) + " — " + _0x2e9c1d.turns * 2 + " turns in all, then 2 minutes of final votes. Tap “Done talking” to hand over early.";
+            _0x4b7093.textContent = "You each get " + _0x2e9c1d.turns + " turns of " + _0x31ac0f(_0x2e9c1d.secs) + " — " + _0x2e9c1d.turns * 2 + " turns in all, then it ends once the votes pick a winner. Type your point, then tap “Done talking” to hand over early.";
           }
         };
         _0x528cdd.querySelectorAll("[data-tp] [data-v]").forEach(_0x1a9b27 => _0x1a9b27.onclick = () => {
@@ -44701,7 +44746,7 @@ ${_}`;
       };
       function _0x1d393e(_0xd9f55b) {
         let _0x34d0bd = String(_0xd9f55b && _0xd9f55b.message || "");
-        if (/not your turn|your own turn|hand isn’t up|already on stage|can’t speak|isn’t live|Hands open|Only the debaters|muted/i.test(_0x34d0bd)) {
+        if (/not your turn|your own turn|hand isn’t up|already on stage|can’t speak|isn’t live|Hands open|Only the debaters|muted|Type something/i.test(_0x34d0bd)) {
           return _0x34d0bd.replace(/^.*?:\s(?=[A-Z])/, "");
         } else if (/rate|too many/i.test(_0x34d0bd)) {
           return "Slow down a moment";
@@ -44788,7 +44833,7 @@ ${_}`;
         let _0x25dcc7 = !!_0x27e7fd.pausedAt;
         let _0x5b7e01 = !!_0x27e7fd.readyCreator && !!_0x27e7fd.readyOpponent;
         if (!_0x230ce1) {
-          return "<div class=\"fl-vote\">" + _0x50010e.check + "<div><b>All turns done — final votes</b><span><span data-fl-left>…</span> to vote</span></div>" + (_0x27e7fd.status === "active" && (_0x3d1e5a === _0x27e7fd.creatorId || _0x3d1e5a === _0x27e7fd.opponentId) ? "<button class=\"fl-exit\" data-fl-act=\"leave\" title=\"Leave debate\" aria-label=\"Leave debate\">" + _0x50010e.out + "<span>Exit</span></button>" : "") + "</div>";
+          return "<div class=\"fl-vote\">" + _0x50010e.check + "<div><b>All turns done — the vote decides it</b><span>Ends as soon as one side leads the vote</span></div>" + (_0x27e7fd.status === "active" && (_0x3d1e5a === _0x27e7fd.creatorId || _0x3d1e5a === _0x27e7fd.opponentId) ? "<button class=\"fl-exit\" data-fl-act=\"leave\" title=\"Leave debate\" aria-label=\"Leave debate\">" + _0x50010e.out + "<span>Exit</span></button>" : "") + "</div>";
         }
         let _0x24319a = _0x230ce1 === _0x27e7fd.creatorId ? "a" : _0x230ce1 === _0x27e7fd.opponentId ? "b" : "g";
         let _0x49e70a = _0x5340f0 ? _0x27e7fd.stageReturn : _0x2510b1 + 1 >= _0x1b1047 ? null : _0x230ce1 === _0x27e7fd.creatorId ? _0x27e7fd.opponentId : _0x27e7fd.creatorId;

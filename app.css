@@ -75,3 +75,17 @@ html:not(.desktop) #app.mx-composing:not(.thread-open) #view>.screen#s-nexus{pad
 #supaAuth>*{flex-shrink:0}
 /* messages stay on screen even when the form is taller than it */
 #supaAuth>#saStatus:not(:empty){position:sticky;bottom:8px;z-index:3;padding:8px 12px;border-radius:12px;background:#1a0b0ef2}
+/* Dev request 2bed157f (@its5himself) */
+/* create-post button at the bottom right of the feed (stays above the floating nav while you scroll) */
+.mx-fab{position:sticky;z-index:6;display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:-56px 16px 0 auto;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff;box-shadow:0 14px 30px -10px #000,0 0 0 1px #ffffff1f,inset 0 1px #ffffff33;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mx-fab svg{width:26px;height:26px}
+.mx-fab:active{transform:scale(.94)}
+html:not(.desktop) .mx-fab{bottom:calc(max(8px,calc(env(safe-area-inset-bottom) - 8px)) + 70px)}
+html.desktop .mx-fab{bottom:24px}
+/* the Nexus never pans sideways */
+#s-nexus,#s-nexus .thread,#s-nexus .thread-scroll{overflow-x:hidden;overscroll-behavior-x:none}
+#s-nexus .thread-scroll{touch-action:pan-y pinch-zoom}
+html,body{overscroll-behavior-x:none}
+/* no scrollbar / side drag line anywhere in the app */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
