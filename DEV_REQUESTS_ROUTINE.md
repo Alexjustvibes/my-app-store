@@ -1,3 +1,7 @@
+> **Retired 2026-12-04.** The scheduled routine is disabled and accepting a request no longer starts it.
+> Accepted requests stay `queued` until the owner has Claude do them in a Claude Code session; the
+> notes below are still the checklist for editing and publishing Maintrix safely.
+
 # Dev Requests routine — playbook
 
 This file is read by the scheduled Claude routine that ships Maintrix change requests. Other

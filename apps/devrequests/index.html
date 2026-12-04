@@ -82,7 +82,7 @@
     <textarea id="details" maxlength="4000" placeholder="Which screen, what it does now, what it should do instead. The more specific, the better the result."></textarea>
     <button class="btn" id="sendBtn">Submit request</button>
     <div class="err" id="sendErr"></div>
-    <p class="note" style="margin-top:6px">The owner reviews each request. Once it’s accepted, Claude makes the change and ships it to maintrix.online, and you get a Maintrix notification when it’s done. Anything that would change the database, sign-in or security is declined.</p>
+    <p class="note" style="margin-top:6px">The owner reviews each request. Once it’s accepted, the owner has Claude make the change and ship it to maintrix.online, and you get a Maintrix notification when it’s done.</p>
   </div>
   <h2>Requests</h2>
   <div id="list"><div class="empty">Loading…</div></div>
@@ -179,11 +179,10 @@
       });
       $('list').querySelectorAll('[data-accept]').forEach(b => b.onclick = async () => {
         const r = rows.find(x => x.id === b.dataset.accept);
-        if (!r || !confirm('Accept “' + r.title + '”? Claude will make this change and ship it to maintrix.online.')) return;
+        if (!r || !confirm('Accept “' + r.title + '”? It’s marked Accepted until you have Claude make the change.')) return;
         b.disabled = true;
         try {
-          const res = await api('rpc/accept_dev_request', { method: 'POST', body: JSON.stringify({ p_id: r.id }) });
-          if (res && res.fired === false) alert('Accepted. Claude couldn’t be started automatically yet, so it will run the next time the routine runs.');
+          await api('rpc/accept_dev_request', { method: 'POST', body: JSON.stringify({ p_id: r.id }) });
         } catch (e) { alert(e.message); }
         load();
       });

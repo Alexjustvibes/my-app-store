@@ -89,3 +89,51 @@ html,body{overscroll-behavior-x:none}
 /* no scrollbar / side drag line anywhere in the app */
 *{scrollbar-width:none}
 *::-webkit-scrollbar{display:none;width:0;height:0}
+/* Dev request 53336dd1 (@its5himself) */
+/* debate: smaller turn panel so the debate chat gets the room, starting right under the VS row */
+.debate-head{padding:10px 14px 8px}
+.debate-head .db-toprow{margin-bottom:6px}
+.debate-head .debate-desc{margin-bottom:8px;font-size:13px;line-height:1.4}
+.debate-head .debate-vs{margin-bottom:4px}
+.debate-head .fl{margin:6px 0 0;padding:6px 10px;gap:5px;border-radius:12px}
+.debate-head .fl-now{gap:8px}
+.debate-head .fl-now.mine{padding:4px 6px;margin:-4px -6px;border-radius:10px}
+.debate-head .fl-ring{width:32px;height:32px}
+.debate-head .fl-ring .av{width:24px!important;height:24px!important;min-width:24px;font-size:10px}
+.debate-head .fl-arc circle{stroke-width:4}
+.debate-head .fl-who em{font-size:8.5px;letter-spacing:.1em}
+.debate-head .fl-who b{font-size:12.5px;line-height:1.2}
+.debate-head .fl-who span{font-size:10.5px}
+.debate-head .fl-clock{flex-direction:row;align-items:center;gap:6px}
+.debate-head .fl-clock b{font-size:15px}
+.debate-head .fl-clock em{display:none}
+.debate-head .fl-exit{margin:0;padding:2px 7px 2px 5px;font-size:9px}
+.debate-head .fl-exit svg{width:10px;height:10px}
+.debate-head .fl-track{gap:3px}
+.debate-head .fl-track i{height:3px}
+.debate-head .fl-acts{gap:6px}
+.debate-head .fl-acts .btn{padding:6px 10px;font-size:12px;min-height:0;border-radius:10px}
+.debate-head .fl-acts .btn svg{width:13px;height:13px}
+.debate-head .fl-note.fl-open{display:none}
+.debate-head .fl-note{font-size:10.5px;line-height:1.35}
+.debate-head .fl-vote{gap:8px}
+.debate-head .fl-vote>svg{width:24px;height:24px;padding:5px}
+.debate-head .fl-vote b{font-size:12.5px}
+.debate-head .fl-vote span{font-size:10.5px}
+.debate-head #debateTally .debate-bar{margin-top:4px}
+.debate-head #debateTally .debate-bar-labels{font-size:10.5px}
+/* draw offers */
+.mx-draw{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:11px;color:var(--muted)}
+.mx-draw span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mx-draw b{color:var(--text-hi)}
+.mx-draw.ask{padding:4px 6px;border-radius:10px;background:color-mix(in srgb,#f5c542 12%,transparent)}
+.mx-draw-btn{flex:0 0 auto;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;color:var(--text);background:var(--surface-2);border:1px solid var(--line);cursor:pointer}
+.mx-draw-btn.yes{color:#1a1206;background:linear-gradient(135deg,#ffd76a,#f5b52e);border-color:transparent}
+.mx-draw-btn:active{transform:scale(.95)}
+.fl-vote+.mx-draw{margin-top:6px}
+/* "connecting to podium" above a debater who is in the debate call */
+.debate-vs .debate-side{position:relative}
+.debate-vs:has(.vs-call){margin-top:16px}
+.debate-vs .debate-side:has(>.vs-call):before{content:"connecting to podium 📞";position:absolute;top:-30px;left:50%;transform:translateX(-50%);z-index:4;padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:700;line-height:1.3;white-space:nowrap;color:#d1fae5;background:color-mix(in srgb,#22c55e 22%,transparent);border:1px solid color-mix(in srgb,#22c55e 50%,transparent)}
+.debate-head .fl-who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.debate-head .fl-who{gap:0}

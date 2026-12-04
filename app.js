@@ -16855,7 +16855,8 @@ ${_}`;
           stageReturn: _0x37b5ee.stage_return || null,
           pausedAt: _0x37b5ee.paused_at || null,
           pausedLeft: _0x37b5ee.paused_left == null ? null : Number(_0x37b5ee.paused_left),
-          pausedBy: _0x37b5ee.paused_by || null
+          pausedBy: _0x37b5ee.paused_by || null,
+          drawOfferedBy: _0x37b5ee.draw_offered_by || null
         };
       }
       _0x5295a4.debates = {
@@ -29103,9 +29104,9 @@ ${_}`;
           return;
         }
         let _0x4ff83e = "<div class=\"sheet-grab\"></div><div class=\"pad\"><div class=\"tb-title\" style=\"font-size:20px;margin-bottom:12px\">Create a post</div>";
-        _0x4ff83e += "<div class=\"field\"><label>Caption — required, shows as the picture on your post</label><input id=\"cpCaption\" maxlength=\"60\" placeholder=\"e.g. Ship it, Day 14, Thesis\"></div>";
+        _0x4ff83e += "<div class=\"field\"><label>Caption — required, shows as the title on your post</label><input id=\"cpCaption\" maxlength=\"60\" placeholder=\"e.g. Ship it, Day 14, Thesis\"></div>";
         _0x4ff83e += "<div class=\"field cp-tags\"><label>Tags — required, at least one</label><input id=\"cpTags\" maxlength=\"160\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\"e.g. #mindset #fitness #day14\"><div class=\"cp-hint\" id=\"cpTagsHint\">Add 1–5 tags so people can find your post. Letters, numbers and _ only.</div></div>";
-        _0x4ff83e += "<div class=\"field\"><label>Say more — optional</label><textarea id=\"cpBody\" maxlength=\"2000\" placeholder=\"What are you becoming?\"></textarea></div>";
+        _0x4ff83e += "<div class=\"field\"><label>Say more — optional</label><textarea id=\"cpBody\" maxlength=\"2000\" placeholder=\"Body text\"></textarea></div>";
         _0x4ff83e += "<div class=\"field\"><label>Photo / video — optional</label><label class=\"file-drop\"><input id=\"cpFile\" type=\"file\" accept=\"image/*,video/*,audio/*\"><span class=\"fd-ic\">" + _0x50010e.camera + "</span><span class=\"fd-t\"><b>Add a photo, video or audio</b><em id=\"cpFileName\">Tap to choose · up to 50 MB</em></span></label></div>";
         _0x4ff83e += "<button class=\"btn ghost block\" id=\"cpMic\" style=\"margin-bottom:10px\">" + _0x50010e.mic + " <span id=\"cpMicL\">Record a voice post</span></button>";
         _0x4ff83e += "<button class=\"btn block\" id=\"cpPost\">Post</button><div style=\"height:16px\"></div></div>";
@@ -29155,7 +29156,7 @@ ${_}`;
         _0x1f1dd4("cpPost").onclick = async () => {
           let _0x36f165 = _0x1f1dd4("cpCaption").value.trim();
           if (!_0x36f165) {
-            _0x25604e("Add a caption — it shows as the picture on your post");
+            _0x25604e("Add a caption — it shows as the title on your post");
             _0x1f1dd4("cpCaption").focus();
             return;
           }
@@ -44765,7 +44766,7 @@ ${_}`;
         }
       }
       function _0x5aa2c7(_0x3b1219, _0x2f3ce1) {
-        return !_0x3b1219 || !_0x2f3ce1 || _0x3b1219.status !== _0x2f3ce1.status || _0x3b1219.opponentId !== _0x2f3ce1.opponentId || _0x3b1219.winnerId !== _0x2f3ce1.winnerId || _0x3b1219.turnHolder !== _0x2f3ce1.turnHolder || _0x3b1219.turnEndsAt !== _0x2f3ce1.turnEndsAt || _0x3b1219.stageGuest !== _0x2f3ce1.stageGuest || _0x3b1219.turnNo !== _0x2f3ce1.turnNo || _0x3b1219.endsAt !== _0x2f3ce1.endsAt || _0x3b1219.pausedAt !== _0x2f3ce1.pausedAt;
+        return !_0x3b1219 || !_0x2f3ce1 || _0x3b1219.status !== _0x2f3ce1.status || _0x3b1219.opponentId !== _0x2f3ce1.opponentId || _0x3b1219.winnerId !== _0x2f3ce1.winnerId || _0x3b1219.turnHolder !== _0x2f3ce1.turnHolder || _0x3b1219.turnEndsAt !== _0x2f3ce1.turnEndsAt || _0x3b1219.stageGuest !== _0x2f3ce1.stageGuest || _0x3b1219.turnNo !== _0x2f3ce1.turnNo || _0x3b1219.endsAt !== _0x2f3ce1.endsAt || _0x3b1219.pausedAt !== _0x2f3ce1.pausedAt || _0x3b1219.drawOfferedBy !== _0x2f3ce1.drawOfferedBy;
       }
       async function _0x36aceb(_0x167774) {
         if (_0x36110d(_0x167774)) {
@@ -44820,6 +44821,22 @@ ${_}`;
           return "<div class=\"fl\" id=\"dbFloor\" data-fld=\"" + _0x203a06(_0x15a433.id) + "\">" + _0x5b3359(_0x15a433) + "</div>";
         }
       }
+      // Draw offers: either debater can offer; the other accepts (ends as a tie) or declines.
+      function _mxDrawRow(_mxD) {
+        let _mxMe = _0x2e6c84() && _0x2e6c84().id;
+        if (!_mxD || _mxD.status !== "active" || !_mxD.opponentId || _mxMe !== _mxD.creatorId && _mxMe !== _mxD.opponentId) {
+          return "";
+        }
+        let _mxOther = _mxMe === _mxD.creatorId ? _mxD.opponentId : _mxD.creatorId;
+        let _mxFirst = _0x546ca5(String(_0x3704eb(_mxOther).name || "your opponent").split(" ")[0]);
+        if (!_mxD.drawOfferedBy) {
+          return "<div class=\"mx-draw\"><button class=\"mx-draw-btn\" data-fl-act=\"draw-offer\">Offer a draw</button></div>";
+        }
+        if (_mxD.drawOfferedBy === _mxMe) {
+          return "<div class=\"mx-draw\"><span>Draw offered — waiting for " + _mxFirst + "</span><button class=\"mx-draw-btn\" data-fl-act=\"draw-decline\">Cancel</button></div>";
+        }
+        return "<div class=\"mx-draw ask\"><span><b>" + _mxFirst + "</b> offers a draw</span><button class=\"mx-draw-btn yes\" data-fl-act=\"draw-accept\">Accept</button><button class=\"mx-draw-btn\" data-fl-act=\"draw-decline\">Decline</button></div>";
+      }
       function _0x1f8c9(_0x27e7fd, _0x33dca9) {
         _0x572f89[_0x27e7fd.id] = _0x27e7fd;
         let _0x3d1e5a = _0x2e6c84().id;
@@ -44833,11 +44850,11 @@ ${_}`;
         let _0x25dcc7 = !!_0x27e7fd.pausedAt;
         let _0x5b7e01 = !!_0x27e7fd.readyCreator && !!_0x27e7fd.readyOpponent;
         if (!_0x230ce1) {
-          return "<div class=\"fl-vote\">" + _0x50010e.check + "<div><b>All turns done — the vote decides it</b><span>Ends as soon as one side leads the vote</span></div>" + (_0x27e7fd.status === "active" && (_0x3d1e5a === _0x27e7fd.creatorId || _0x3d1e5a === _0x27e7fd.opponentId) ? "<button class=\"fl-exit\" data-fl-act=\"leave\" title=\"Leave debate\" aria-label=\"Leave debate\">" + _0x50010e.out + "<span>Exit</span></button>" : "") + "</div>";
+          return "<div class=\"fl-vote\">" + _0x50010e.check + "<div><b>All turns done — the vote decides it</b><span>Ends as soon as one side leads the vote</span></div>" + (_0x27e7fd.status === "active" && (_0x3d1e5a === _0x27e7fd.creatorId || _0x3d1e5a === _0x27e7fd.opponentId) ? "<button class=\"fl-exit\" data-fl-act=\"leave\" title=\"Leave debate\" aria-label=\"Leave debate\">" + _0x50010e.out + "<span>Exit</span></button>" : "") + "</div>" + _mxDrawRow(_0x27e7fd);
         }
         let _0x24319a = _0x230ce1 === _0x27e7fd.creatorId ? "a" : _0x230ce1 === _0x27e7fd.opponentId ? "b" : "g";
         let _0x49e70a = _0x5340f0 ? _0x27e7fd.stageReturn : _0x2510b1 + 1 >= _0x1b1047 ? null : _0x230ce1 === _0x27e7fd.creatorId ? _0x27e7fd.opponentId : _0x27e7fd.creatorId;
-        let _0x26fe16 = "<div class=\"fl-now s-" + _0x24319a + (_0x6ab305 ? " mine" : "") + (_0x25dcc7 ? " paused" : "") + "\"><div class=\"fl-ring\"><svg class=\"fl-arc\" viewBox=\"0 0 56 56\" aria-hidden=\"true\"><circle cx=\"28\" cy=\"28\" r=\"26\" pathLength=\"100\" class=\"bg\"/><circle cx=\"28\" cy=\"28\" r=\"26\" pathLength=\"100\" class=\"fg\" data-fl-arc/></svg>" + _0x19c251(_0x230ce1, 44) + "</div>\n      <div class=\"fl-who\"><em>" + (_0x25dcc7 ? (_0x6ab305 ? "YOUR TURN" : "UP NEXT") : _0x5340f0 ? "ON STAGE" : "HAS THE FLOOR") + (_0x6ab305 && !_0x25dcc7 ? " · YOU" : "") + "</em><b data-user=\"" + _0x203a06(_0x230ce1) + "\">" + _0x546ca5(_0x3704eb(_0x230ce1).name || "member") + "</b><span>" + (_0x25dcc7 ? (_0x6ab305 ? "Press I’m ready to start your turn — your clock starts then" : "Waiting for " + _0x546ca5(String(_0x3704eb(_0x230ce1).name || "them").split(" ")[0]) + " to press I’m ready") : "" + (_0x5340f0 ? "Speaking from the crowd" : "Turn " + Math.min(_0x2510b1 + 1, _0x1b1047) + " of " + _0x1b1047) + (_0x49e70a ? " · next: " + _0x546ca5(String(_0x3704eb(_0x49e70a).name || "").split(" ")[0]) : " · then final votes")) + "</span></div>\n      <div class=\"fl-clock\">" + (_0x27e7fd.status === "active" && (_0x3d1e5a === _0x27e7fd.creatorId || _0x3d1e5a === _0x27e7fd.opponentId) ? "<button class=\"fl-exit\" data-fl-act=\"leave\" title=\"Leave debate\" aria-label=\"Leave debate\">" + _0x50010e.out + "<span>Exit</span></button>" : "") + "<b data-fl-left>…</b><em>" + (_0x25dcc7 ? "held" : "left") + "</em></div></div>";
+        let _0x26fe16 = "<div class=\"fl-now s-" + _0x24319a + (_0x6ab305 ? " mine" : "") + (_0x25dcc7 ? " paused" : "") + "\"><div class=\"fl-ring\"><svg class=\"fl-arc\" viewBox=\"0 0 56 56\" aria-hidden=\"true\"><circle cx=\"28\" cy=\"28\" r=\"26\" pathLength=\"100\" class=\"bg\"/><circle cx=\"28\" cy=\"28\" r=\"26\" pathLength=\"100\" class=\"fg\" data-fl-arc/></svg>" + _0x19c251(_0x230ce1, 44) + "</div>\n      <div class=\"fl-who\"><em>" + (_0x25dcc7 ? (_0x6ab305 ? "YOUR TURN" : "UP NEXT") : _0x5340f0 ? "ON STAGE" : "HAS THE FLOOR") + (_0x6ab305 && !_0x25dcc7 ? " · YOU" : "") + "</em><b data-user=\"" + _0x203a06(_0x230ce1) + "\">" + _0x546ca5(_0x3704eb(_0x230ce1).name || "member") + "</b><span>" + (_0x25dcc7 ? (_0x6ab305 ? "Press I’m ready to start your clock" : "Waiting for " + _0x546ca5(String(_0x3704eb(_0x230ce1).name || "them").split(" ")[0]) + " to press I’m ready") : "" + (_0x5340f0 ? "Speaking from the crowd" : "Turn " + Math.min(_0x2510b1 + 1, _0x1b1047) + " of " + _0x1b1047) + (_0x49e70a ? " · next: " + _0x546ca5(String(_0x3704eb(_0x49e70a).name || "").split(" ")[0]) : " · then the vote")) + "</span></div>\n      <div class=\"fl-clock\">" + (_0x27e7fd.status === "active" && (_0x3d1e5a === _0x27e7fd.creatorId || _0x3d1e5a === _0x27e7fd.opponentId) ? "<button class=\"fl-exit\" data-fl-act=\"leave\" title=\"Leave debate\" aria-label=\"Leave debate\">" + _0x50010e.out + "<span>Exit</span></button>" : "") + "<b data-fl-left>…</b><em>" + (_0x25dcc7 ? "held" : "left") + "</em></div></div>";
         _0x26fe16 += "<div class=\"fl-track\">" + Array.from({
           length: _0x1b1047
         }, (_0x2cab98, _0x274979) => "<i class=\"" + (_0x274979 % 2 === 0 ? "a" : "b") + (_0x274979 < _0x2510b1 ? " done" : "") + (_0x274979 === _0x2510b1 && !_0x5340f0 ? " now" : "") + "\"></i>").join("") + "</div>";
@@ -44851,6 +44868,7 @@ ${_}`;
         if (_0x3a78ee.length) {
           _0x26fe16 += "<div class=\"fl-acts\">" + _0x3a78ee.join("") + "</div>";
         }
+        _0x26fe16 += _mxDrawRow(_0x27e7fd);
         if (_0x25dcc7 && _0x293159) {
           _0x26fe16 += "<div class=\"fl-note fl-open\">" + _0x50010e.mic + (_0x6ab305 ? " Nobody can talk or type until you press I’m ready." : " Nobody can talk or type until " + _0x546ca5(String(_0x3704eb(_0x230ce1).name || "them").split(" ")[0]) + " presses I’m ready.") + "</div>";
         } else if (_0x5340f0 && _0x6ab305) {
@@ -44899,6 +44917,31 @@ ${_}`;
         };
         _0x378755.querySelectorAll("[data-fl-act]").forEach(_0x31ef94 => _0x31ef94.onclick = async () => {
           let _0x523afc = _0x31ef94.dataset.flAct;
+          if (/^draw-/.test(_0x523afc)) {
+            let _mxRun = async () => {
+              _0x31ef94.disabled = true;
+              try {
+                let { error: _mxErr } = _0x523afc === "draw-offer" ? await _0x34bcfe.rpc("debate_offer_draw", { p_debate: _0x548741.id }) : await _0x34bcfe.rpc("debate_respond_draw", { p_debate: _0x548741.id, p_accept: _0x523afc === "draw-accept" });
+                if (_mxErr) {
+                  throw _mxErr;
+                }
+                _0x33994b.play("tap");
+                _0x25604e(_0x523afc === "draw-offer" ? "Draw offered" : _0x523afc === "draw-accept" ? "Draw accepted — the debate ended in a tie" : "Draw offer cleared");
+              } catch (_mxE) {
+                _0x25604e(_mxE && _mxE.message || "That didn’t work — try again");
+              }
+              _0x31ef94.disabled = false;
+              await _0x168da7();
+            };
+            if (_0x523afc === "draw-accept") {
+              _0x3f85fd("Accept the draw? The debate ends now as a tie.", _mxRun);
+            } else if (_0x523afc === "draw-offer") {
+              _0x3f85fd("Offer a draw? If your opponent accepts, the debate ends as a tie.", _mxRun);
+            } else {
+              _mxRun();
+            }
+            return;
+          }
           if (_0x523afc === "leave") {
             _0x3f85fd("Are you sure you want to leave the debate? It ends now and counts as a loss" + (_0x548741.ranked ? ", and you will lose ELO." : "."), async () => {
               try {
