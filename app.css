@@ -142,3 +142,44 @@ html,body{overscroll-behavior-x:none}
 html,body,.frame,#sheetScrim{overflow:hidden;overflow:clip}
 #app.thread-open #view,#app.feed-gated #view{overflow:hidden}
 #app,#view,#view>.screen,#subscreen,#sheet{min-width:0;max-width:100%}
+/* phase 12 (Dev Request 20d2b546) */
+/* glowing hashtags */
+.mention.hashtag,.msg .m-text .mention.hashtag{color:#ffd76a;background:none;padding:0;font-weight:700;cursor:pointer;text-shadow:0 0 6px rgba(255,215,106,.75),0 0 14px rgba(245,181,46,.45)}
+.mx-tag-back{display:flex;align-items:center;gap:6px;max-width:calc(100% - 32px);margin:10px 16px 0;padding:6px 12px 6px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-hi);font-size:13px;font-weight:700;cursor:pointer}
+.mx-tag-back svg{width:16px;height:16px;flex:0 0 auto}
+.mx-tag-back b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffd76a;text-shadow:0 0 8px rgba(255,215,106,.6)}
+.mx-tag-back:active{transform:scale(.96)}
+/* smaller debate header so the chat gets more height */
+.debate-head{padding:6px 12px}
+.debate-head .db-toprow{margin-bottom:4px;gap:6px}
+.debate-head .db-admin:empty{display:none}
+.debate-head .db-chip{padding:3px 8px;font-size:11px;gap:4px}
+.debate-head .db-chip svg{width:12px;height:12px}
+.debate-head .debate-desc{margin-bottom:4px;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.debate-head .debate-desc.open{display:block}
+.debate-head .debate-vs{gap:10px;margin-bottom:2px}
+.debate-head .debate-side{gap:2px;font-size:11px}
+.debate-head .deb-av-ring .av{width:32px!important;height:32px!important;font-size:12px}
+.debate-head .debate-vs-x{width:30px;height:30px;flex-basis:30px}
+.debate-head .fl{margin-top:4px;padding:5px 9px;gap:4px}
+.debate-head #debateTally .debate-bar{height:5px;margin-top:3px}
+.debate-head .dbend-wrap{margin-top:4px}
+.debate-head .dbend-wrap .btn{padding:5px 10px;font-size:12px;min-height:0}
+.debate-head .dbend-progress{margin-top:4px}
+/* draw controls sit in the top row, next to Spectator chat */
+.db-toprow .mx-draw-slot{flex:1;min-width:0;display:flex}
+.db-toprow .mx-draw-slot:empty{display:none}
+.db-toprow .mx-draw{flex:1;min-width:0;justify-content:flex-start}
+.db-toprow .mx-draw.ask{padding:2px 4px}
+/* 24-hour idle clock */
+.mx-idle{display:flex;align-items:baseline;gap:6px;font-size:10.5px;line-height:1.3;color:var(--muted)}
+.mx-idle b{flex:0 0 auto;font-family:var(--mono);font-size:12px;font-weight:800;color:#f5c542;font-variant-numeric:tabular-nums}
+.mx-idle.mine b{color:#ff6b6b}
+/* "In queue:" on the ranked card */
+.rk-inq{display:flex;align-items:center;gap:8px;min-height:28px;margin:10px 0 2px;font-size:12px;color:var(--muted)}
+.rk-card.searching .rk-inq{justify-content:center}
+.rk-inq-k{font-weight:800;color:var(--text-hi)}
+.rk-inq-avs{display:flex;align-items:center}
+.rk-inq-av{display:inline-flex;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px var(--surface);cursor:pointer}
+.rk-inq-av:first-child{margin-left:0}
+.rk-inq em{font-style:normal;font-size:11px;color:var(--dim);margin-left:6px}

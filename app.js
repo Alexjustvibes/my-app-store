@@ -25072,7 +25072,7 @@ ${_}`;
         let _0x3c5c88 = _0x54e9f8(_0x7f07ce.elo || 1000);
         let _0x1f4138 = _0x4512e5 ? _0x54e9f8(_0x4512e5.elo || 1000) : null;
         let _0x283642 = "<div class=\"debate-head\">";
-        _0x283642 += "<div class=\"db-toprow\"><div class=\"db-admin\">" + (_0x58d4b5() && _0x2e6c84() && _0x2e6c84().isAdmin ? (_0x49b1fd.status === "active" ? "<button class=\"db-chip danger\" id=\"dbEnd\">End debate</button>" : "") + "<button class=\"db-chip\" id=\"dbAdmDel\">" + _0x50010e.trash + "Delete</button>" : "") + "</div><button class=\"db-chip\" id=\"dbChatBtn\">" + _0x50010e.chat + "Spectator chat</button></div>";
+        _0x283642 += "<div class=\"db-toprow\"><div class=\"db-admin\">" + (_0x58d4b5() && _0x2e6c84() && _0x2e6c84().isAdmin ? (_0x49b1fd.status === "active" ? "<button class=\"db-chip danger\" id=\"dbEnd\">End debate</button>" : "") + "<button class=\"db-chip\" id=\"dbAdmDel\">" + _0x50010e.trash + "Delete</button>" : "") + "</div><div class=\"mx-draw-slot\" id=\"mxDrawSlot\"></div><button class=\"db-chip\" id=\"dbChatBtn\">" + _0x50010e.chat + "Spectator chat</button></div>";
         _0x283642 += "<div class=\"debate-desc\">" + _0x76f895(_0x49b1fd.description) + "</div>";
         _0x283642 += "<div class=\"debate-vs\">\n      <div class=\"debate-side\" data-user=\"" + _0x203a06(_0x49b1fd.creatorId) + "\">" + _0x30cd9e(_0x49b1fd.creatorId, 44) + "<span>" + _0x546ca5(_0x7f07ce.name) + "</span>" + _0x2a85c7(_0x7f07ce.elo, "sm") + "</div>\n      <div class=\"debate-vs-x\">" + (_0x49b1fd.status !== "ended" ? "<button class=\"vs-callbtn\" id=\"dbVoiceBtn\" title=\"" + (_0x58d4b5() && _0x2e6c84() && (_0x2e6c84().id === _0x49b1fd.creatorId || _0x2e6c84().id === _0x49b1fd.opponentId || _0x49b1fd.stageGuest === _0x2e6c84().id) ? "Join the debate call" : "Listen to the debate call") + "\" aria-label=\"Debate call\">" + _0x50010e.phone + "</button>" : "") + "<span>VS</span></div>\n      <div class=\"debate-side\"" + (_0x4512e5 ? " data-user=\"" + _0x203a06(_0x49b1fd.opponentId) + "\"" : "") + ">" + (_0x4512e5 ? _0x30cd9e(_0x49b1fd.opponentId, 44) : "<div class=\"av deb-av-empty\" style=\"width:44px;height:44px\">?</div>") + "<span>" + (_0x4512e5 ? _0x546ca5(_0x4512e5.name) : "waiting…") + "</span>" + (_0x4512e5 ? _0x2a85c7(_0x4512e5.elo, "sm") : "") + "</div>\n    </div>";
         _0x283642 += _0x4988f0(_0x49b1fd);
@@ -25348,6 +25348,7 @@ ${_}`;
       }
       function _0x3f4bbe(_0x5e3d0f) {
         let _0x3d70f3 = _0x5e3d0f.debate;
+        _mxDrawSlot(_0x5e3d0f);
         _0xa75834(_0x3d70f3);
         if (_0x1f1dd4("dbEndVoteWrap")) {
           _0x37e6f7(_0x3d70f3, _0x5e3d0f);
@@ -26487,6 +26488,9 @@ ${_}`;
           if (_0x273c9f) {
             throw _0x273c9f;
           }
+          if (_0x651845 && Array.isArray(_0x651845.queue) && _0x651845.queue.length) {
+            await _0x120f76(_0x651845.queue.slice(0, 8));
+          }
           return _0x651845 || {};
         },
         async join() {
@@ -26712,7 +26716,7 @@ ${_}`;
         if (_0x36f9b1.queued) {
           _0x4a71b4.className = "rk-card searching";
           _0x4a71b4.style.setProperty("--rc", _0x341627.color);
-          _0x4a71b4.innerHTML = "<div class=\"rk-radar\"><i></i><i></i><i></i><span class=\"rk-radar-emb\">" + _0x11ca94(_0x341627, 56) + "</span></div><div class=\"rk-h\">Searching for an opponent</div><div class=\"rk-sub\"><b id=\"rkWait\">" + _0x10093b(_0x36f9b1.joined_at) + "</b> · " + Math.max(0, (_0x36f9b1.waiting | 0) - 1) + " other" + ((_0x36f9b1.waiting | 0) - 1 === 1 ? "" : "s") + " in queue</div><div class=\"rk-tip\" id=\"rkTip\">" + _0x546ca5(_0x3c4cd3[0]) + "</div><div class=\"rk-note\">You stay in the queue until someone’s found — even if you close the app. We’ll notify you.</div><button class=\"btn ghost block\" id=\"rkLeave\">Cancel search</button>";
+          _0x4a71b4.innerHTML = "<div class=\"rk-radar\"><i></i><i></i><i></i><span class=\"rk-radar-emb\">" + _0x11ca94(_0x341627, 56) + "</span></div><div class=\"rk-h\">Searching for an opponent</div><div class=\"rk-sub\"><b id=\"rkWait\">" + _0x10093b(_0x36f9b1.joined_at) + "</b> · " + Math.max(0, (_0x36f9b1.waiting | 0) - 1) + " other" + ((_0x36f9b1.waiting | 0) - 1 === 1 ? "" : "s") + " in queue</div>" + _mxInQueue(_0x36f9b1) + "<div class=\"rk-tip\" id=\"rkTip\">" + _0x546ca5(_0x3c4cd3[0]) + "</div><div class=\"rk-note\">You stay in the queue until someone’s found — even if you close the app. We’ll notify you.</div><button class=\"btn ghost block\" id=\"rkLeave\">Cancel search</button>";
           _0x1f1dd4("rkLeave").onclick = async () => {
             try {
               await _0x5295a4.ranked.leave();
@@ -26755,7 +26759,7 @@ ${_}`;
         let _0x498793 = _0x14ca65 + _0x4a7659 + _0x5e1161;
         _0x4a71b4.className = "rk-card rk-idle";
         _0x4a71b4.style.setProperty("--rc", _0x341627.color);
-        _0x4a71b4.innerHTML = "<div class=\"rk-hero\">\n        <button class=\"rk-emblem\" id=\"rkTiersBtn\" title=\"All tiers\"><span class=\"rk-emblem-glow\"></span>" + _0x11ca94(_0x341627, 86) + "</button>\n        <div class=\"rk-wl\" title=\"Wins · losses" + (_0x5e1161 ? " · ties" : "") + "\"><b class=\"w\">" + _0x14ca65 + "W</b><i></i><b class=\"l\">" + _0x4a7659 + "L</b>" + (_0x5e1161 ? "<i></i><b>" + _0x5e1161 + "T</b>" : "") + "</div><div class=\"rk-hero-main\"><div class=\"rk-kicker\">" + _0x50010e.swords + " Ranked</div><div class=\"rk-tier\">" + _0x546ca5(_0x341627.name) + "</div><div class=\"rk-elo\"><b id=\"rkEloNum\">" + _0x29bd37 + "</b><span>ELO</span>" + (_0x4aaa1b && _0x4aaa1b.pos >= 0 ? "<span class=\"rk-pos\">#" + (_0x4aaa1b.pos + 1) + "</span>" : "") + "</div></div>\n      </div>\n      <div class=\"rk-prog\">" + (_0x47ee5c ? "<div class=\"rk-prog-track\"><i style=\"width:" + _0x47ee5c.pct + "%;background:linear-gradient(90deg," + _0x341627.color + "," + _0x47ee5c.next.color + ")\"></i></div><div class=\"rk-prog-l\"><span>" + (_0x47ee5c.next.min - _0x29bd37) + " ELO to <b style=\"color:" + _0x47ee5c.next.color + "\">" + _0x546ca5(_0x47ee5c.next.name) + "</b></span><span>" + _0x47ee5c.pct + "%</span></div>" : "<div class=\"rk-prog-track\"><i style=\"width:100%;background:" + _0x341627.color + "\"></i></div><div class=\"rk-prog-l\"><span>Top tier — defend it</span></div>") + "</div>\n      <div class=\"rk-ladder\" id=\"rkLadder\" role=\"button\" title=\"All tiers\">" + _0x51f910 + "</div>\n      <div class=\"rk-stats\"><div><b>" + _0x14ca65 + "</b><span>Wins</span></div><div><b>" + _0x4a7659 + "</b><span>Losses</span></div><div><b>" + (_0x498793 ? Math.round(_0x14ca65 / _0x498793 * 100) + "%" : "—") + "</b><span>Win rate</span></div><div>" + (_0x4aaa1b && _0x4aaa1b.streak >= 2 ? "<b class=\"rk-streak\">" + _0x50010e.flame + _0x4aaa1b.streak + "</b><span>Win streak</span>" : "<b>" + _0x5e1161 + "</b><span>Ties</span>") + "</div></div>\n      " + _0x588483 + "\n      <div class=\"rk-perks\"><span>" + _0x50010e.people + " More votes = more ELO</span><span>" + _0x50010e.swords + " Ranked wins ×1.25</span></div>\n      <button class=\"btn block rk-go\" id=\"rkJoin\">" + _0x50010e.radar + " Find an opponent</button><div class=\"rk-q-note\">" + _0x50010e.bell + "<span>Queuing will notify everyone (limit: 1 notification per hour)</span></div><div class=\"rk-links\"><button id=\"rkHistBtn\">" + _0x50010e.clock + " History</button><button id=\"rkTierBtn2\">" + _0x50010e.grid + " Tiers</button><button id=\"rkLbBtn\">" + _0x50010e.trophy + " Leaderboard</button></div>";
+        _0x4a71b4.innerHTML = "<div class=\"rk-hero\">\n        <button class=\"rk-emblem\" id=\"rkTiersBtn\" title=\"All tiers\"><span class=\"rk-emblem-glow\"></span>" + _0x11ca94(_0x341627, 86) + "</button>\n        <div class=\"rk-wl\" title=\"Wins · losses" + (_0x5e1161 ? " · ties" : "") + "\"><b class=\"w\">" + _0x14ca65 + "W</b><i></i><b class=\"l\">" + _0x4a7659 + "L</b>" + (_0x5e1161 ? "<i></i><b>" + _0x5e1161 + "T</b>" : "") + "</div><div class=\"rk-hero-main\"><div class=\"rk-kicker\">" + _0x50010e.swords + " Ranked</div><div class=\"rk-tier\">" + _0x546ca5(_0x341627.name) + "</div><div class=\"rk-elo\"><b id=\"rkEloNum\">" + _0x29bd37 + "</b><span>ELO</span>" + (_0x4aaa1b && _0x4aaa1b.pos >= 0 ? "<span class=\"rk-pos\">#" + (_0x4aaa1b.pos + 1) + "</span>" : "") + "</div></div>\n      </div>\n      <div class=\"rk-prog\">" + (_0x47ee5c ? "<div class=\"rk-prog-track\"><i style=\"width:" + _0x47ee5c.pct + "%;background:linear-gradient(90deg," + _0x341627.color + "," + _0x47ee5c.next.color + ")\"></i></div><div class=\"rk-prog-l\"><span>" + (_0x47ee5c.next.min - _0x29bd37) + " ELO to <b style=\"color:" + _0x47ee5c.next.color + "\">" + _0x546ca5(_0x47ee5c.next.name) + "</b></span><span>" + _0x47ee5c.pct + "%</span></div>" : "<div class=\"rk-prog-track\"><i style=\"width:100%;background:" + _0x341627.color + "\"></i></div><div class=\"rk-prog-l\"><span>Top tier — defend it</span></div>") + "</div>\n      <div class=\"rk-ladder\" id=\"rkLadder\" role=\"button\" title=\"All tiers\">" + _0x51f910 + "</div>\n      <div class=\"rk-stats\"><div><b>" + _0x14ca65 + "</b><span>Wins</span></div><div><b>" + _0x4a7659 + "</b><span>Losses</span></div><div><b>" + (_0x498793 ? Math.round(_0x14ca65 / _0x498793 * 100) + "%" : "—") + "</b><span>Win rate</span></div><div>" + (_0x4aaa1b && _0x4aaa1b.streak >= 2 ? "<b class=\"rk-streak\">" + _0x50010e.flame + _0x4aaa1b.streak + "</b><span>Win streak</span>" : "<b>" + _0x5e1161 + "</b><span>Ties</span>") + "</div></div>\n      " + _mxInQueue(_0x36f9b1) + "\n      <div class=\"rk-perks\"><span>" + _0x50010e.people + " More votes = more ELO</span><span>" + _0x50010e.swords + " Ranked wins ×1.25</span></div>\n      <button class=\"btn block rk-go\" id=\"rkJoin\">" + _0x50010e.radar + " Find an opponent</button><div class=\"rk-q-note\">" + _0x50010e.bell + "<span>Queuing will notify everyone (limit: 1 notification per hour)</span></div><div class=\"rk-links\"><button id=\"rkHistBtn\">" + _0x50010e.clock + " History</button><button id=\"rkTierBtn2\">" + _0x50010e.grid + " Tiers</button><button id=\"rkLbBtn\">" + _0x50010e.trophy + " Leaderboard</button></div>";
         {
           let _0x414421 = () => _0x52425c();
           _0x1f1dd4("rkTiersBtn").onclick = _0x414421;
@@ -26786,6 +26790,11 @@ ${_}`;
             _0x241bee.innerHTML = _0x50010e.radar + " Find an opponent";
           }
         };
+      }
+      function _mxInQueue(_mxSt) {
+        let _mxQ = (_mxSt && Array.isArray(_mxSt.queue) ? _mxSt.queue : []).filter(_mxU => _mxU && (!_0x2e6c84() || _mxU !== _0x2e6c84().id));
+        let _mxShown = _mxQ.slice(0, 8);
+        return "<div class=\"rk-inq\"><span class=\"rk-inq-k\">In queue:</span>" + (_mxShown.length ? "<span class=\"rk-inq-avs\">" + _mxShown.map(_mxU => "<span class=\"rk-inq-av\" data-user=\"" + _0x203a06(_mxU) + "\" title=\"" + _0x203a06(_0x3704eb(_mxU).name || "") + "\">" + _0x19c251(_mxU, 26) + "</span>").join("") + (_mxQ.length > _mxShown.length ? "<em>+" + (_mxQ.length - _mxShown.length) + "</em>" : "") + "</span>" : "<em>nobody yet</em>") + "</div>";
       }
       function _0xbc6e56() {
         let _0xbf849a = document.getElementById("rkPill");
@@ -28559,6 +28568,33 @@ ${_}`;
         let _0x253778 = _0x1f1dd4("s-feed");
         let _0x20394c = _0x13913b.feedSort === "new" ? "new" : "top";
         _0x253778.innerHTML = "<div class=\"searchbar\" style=\"margin:12px 16px 8px\">" + _0x50010e.search + "<input id=\"feedSearch\" placeholder=\"Search posts or #hashtags\" value=\"" + _0x203a06(_0x5690b4 || "") + "\"></div><div class=\"segmented feed-sort\" id=\"feedSort\"><button data-fs=\"top\" class=\"" + (_0x20394c === "top" ? "on" : "") + "\">" + _0x50010e.flame + " Top</button><button data-fs=\"new\" class=\"" + (_0x20394c === "new" ? "on" : "") + "\">" + _0x50010e.clock + " Newest</button></div><div id=\"feedList\">" + _0x1cf81d(3) + "</div><button class=\"mx-fab\" id=\"mxFeedFab\" title=\"Create post\" aria-label=\"Create post\">" + _0x50010e.plus + "</button>";
+        if (_mxTagBack && /^#/.test(_0x5690b4 || "")) {
+          let _mxBk = document.createElement("button");
+          _mxBk.className = "mx-tag-back";
+          _mxBk.id = "mxTagBack";
+          _mxBk.innerHTML = _0x50010e.back + "<span>Back</span><b>" + _0x546ca5(_0x5690b4) + "</b>";
+          _0x253778.insertBefore(_mxBk, _0x253778.firstChild);
+          _mxBk.onclick = () => {
+            let _mxR = _mxTagBack;
+            _mxTagBack = null;
+            _0x33994b.play("tap");
+            if (!_mxR || _mxR.screen === "feed") {
+              _0x36f957(_mxR && _mxR.q || "");
+            } else {
+              _0x13913b.screen = _mxR.screen;
+              _0x24efc1();
+              _0x1858d8();
+            }
+            let _mxV = document.getElementById("view");
+            if (_mxV && _mxR) {
+              setTimeout(() => {
+                _mxV.scrollTop = _mxR.top || 0;
+              }, 80);
+            }
+          };
+        } else if (!/^#/.test(_0x5690b4 || "")) {
+          _mxTagBack = null;
+        }
         _0x1f1dd4("mxFeedFab").onclick = () => {
           _0x33994b.play("tap");
           _0x50df2d();
@@ -28788,11 +28824,24 @@ ${_}`;
           _0x36e312([_0x2393eb], _0x2393eb.id);
         } catch {}
       }
+      var _mxTagBack = null;
       function _0x4756a8(_0x18eb70) {
         _0x18eb70 = (_0x18eb70 || "").replace(/^#/, "").toLowerCase();
         if (!_0x58d4b5()) {
           _0x25604e("#" + _0x18eb70);
           return;
+        }
+        {
+          let _mxFs = document.getElementById("feedSearch");
+          let _mxOnTag = _0x13913b.screen === "feed" && _mxFs && /^#/.test(_mxFs.value || "");
+          if (!(_mxTagBack && _mxOnTag)) {
+            let _mxV = document.getElementById("view");
+            _mxTagBack = {
+              screen: _0x13913b.screen,
+              q: _0x13913b.screen === "feed" && _mxFs ? _mxFs.value || "" : "",
+              top: _mxV ? _mxV.scrollTop : 0
+            };
+          }
         }
         if (_0x13913b.screen !== "feed") {
           _0x13913b.screen = "feed";
@@ -29149,8 +29198,8 @@ ${_}`;
           return;
         }
         let _0x4ff83e = "<div class=\"sheet-grab\"></div><div class=\"pad\"><div class=\"tb-title\" style=\"font-size:20px;margin-bottom:12px\">Create a post</div>";
-        _0x4ff83e += "<div class=\"field\"><label>Caption — required, shows as the title on your post</label><input id=\"cpCaption\" maxlength=\"60\" placeholder=\"e.g. Ship it, Day 14, Thesis\"></div>";
-        _0x4ff83e += "<div class=\"field cp-tags\"><label>Tags — required, at least one</label><input id=\"cpTags\" maxlength=\"160\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\"e.g. #mindset #fitness #day14\"><div class=\"cp-hint\" id=\"cpTagsHint\">Add 1–5 tags so people can find your post. Letters, numbers and _ only.</div></div>";
+        _0x4ff83e += "<div class=\"field\"><label>Caption — required, shows as the title on your post</label><input id=\"cpCaption\" maxlength=\"60\" placeholder=\"e.g. Know thyself, Is free will real?, Shadow work\"></div>";
+        _0x4ff83e += "<div class=\"field cp-tags\"><label>Tags — required, at least one</label><input id=\"cpTags\" maxlength=\"160\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\"e.g. #philosophy #psychology #stoicism\"><div class=\"cp-hint\" id=\"cpTagsHint\">Add 1–5 tags so people can find your post. Letters, numbers and _ only.</div></div>";
         _0x4ff83e += "<div class=\"field\"><label>Say more — optional</label><textarea id=\"cpBody\" maxlength=\"2000\" placeholder=\"Body text\"></textarea></div>";
         _0x4ff83e += "<div class=\"field\"><label>Photo / video — optional</label><label class=\"file-drop\"><input id=\"cpFile\" type=\"file\" accept=\"image/*,video/*,audio/*\"><span class=\"fd-ic\">" + _0x50010e.camera + "</span><span class=\"fd-t\"><b>Add a photo, video or audio</b><em id=\"cpFileName\">Tap to choose · up to 50 MB</em></span></label></div>";
         _0x4ff83e += "<button class=\"btn ghost block\" id=\"cpMic\" style=\"margin-bottom:10px\">" + _0x50010e.mic + " <span id=\"cpMicL\">Record a voice post</span></button>";
@@ -44762,7 +44811,8 @@ ${_}`;
         let {
           error: _0x2148a8
         } = await _0x34bcfe.rpc("debate_done_talking", {
-          p_debate: _0x25d55a
+          p_debate: _0x25d55a,
+          p_podium: (() => { try { let _mxP = _0x7f3a10[_0x25d55a]; return !!(_mxP && _mxP.d && _mxP.ids && _mxP.d.creatorId && _mxP.d.opponentId && _mxP.ids.includes(_mxP.d.creatorId) && _mxP.ids.includes(_mxP.d.opponentId)); } catch { return false; } })()
         });
         if (_0x2148a8) {
           throw _0x2148a8;
@@ -44889,6 +44939,45 @@ ${_}`;
         }
       }
       // Draw offers: either debater can offer; the other accepts (ends as a tie) or declines.
+      function _mxDrawSlot(_mxCtx) {
+        let _mxS = _0x1f1dd4("mxDrawSlot");
+        if (!_mxS || !_mxCtx || !_mxCtx.debate) {
+          return;
+        }
+        _mxS.innerHTML = _mxDrawRow(_mxCtx.debate);
+        _0x13b2d4(_mxS, _mxCtx.debate);
+      }
+      function _mxIdleLeft(_mxMs) {
+        let _mxT = Math.max(0, Math.floor(_mxMs / 1000));
+        let _mxH = Math.floor(_mxT / 3600);
+        let _mxM = Math.floor(_mxT % 3600 / 60);
+        let _mxSc = _mxT % 60;
+        return _mxH + ":" + String(_mxM).padStart(2, "0") + ":" + String(_mxSc).padStart(2, "0");
+      }
+      function _mxIdleRow(_mxD) {
+        if (!_mxD || _mxD.status !== "active" || !_mxD.turnSecs || !_mxD.pausedAt || _mxD.stageGuest || !_mxD.turnHolder || _mxD.turnHolder !== _mxD.creatorId && _mxD.turnHolder !== _mxD.opponentId) {
+          return "";
+        }
+        let _mxBase = Math.max(Date.parse(_mxD.pausedAt) || 0, Date.parse(_mxD.turnStartedAt) || 0, Date.parse(_mxD.startedAt) || 0);
+        if (!_mxBase) {
+          return "";
+        }
+        let _mxEnd = _mxBase + 86400000;
+        let _mxMine = _0x2e6c84() && _0x2e6c84().id === _mxD.turnHolder;
+        let _mxWho = _0x546ca5(String(_0x3704eb(_mxD.turnHolder).name || "They").split(" ")[0]);
+        return "<div class=\"mx-idle" + (_mxMine ? " mine" : "") + "\"><b data-mx-idle=\"" + _mxEnd + "\">" + _mxIdleLeft(_mxEnd - Date.now()) + "</b><span>" + (_mxMine ? "to press I’m ready — if this runs out, you lose the debate" : "for " + _mxWho + " to start their turn, or they lose") + "</span></div>";
+      }
+      setInterval(() => {
+        document.querySelectorAll("[data-mx-idle]").forEach(_mxEl => {
+          _mxEl.textContent = _mxIdleLeft(Number(_mxEl.dataset.mxIdle) - Date.now());
+        });
+      }, 1000);
+      document.addEventListener("click", _mxE => {
+        let _mxDd = _mxE.target && _mxE.target.closest ? _mxE.target.closest(".debate-head .debate-desc") : null;
+        if (_mxDd && !_mxE.target.closest("[data-hashtag],[data-mention],[data-user],a,button")) {
+          _mxDd.classList.toggle("open");
+        }
+      });
       function _mxDrawRow(_mxD) {
         let _mxMe = _0x2e6c84() && _0x2e6c84().id;
         if (!_mxD || _mxD.status !== "active" || !_mxD.opponentId || _mxMe !== _mxD.creatorId && _mxMe !== _mxD.opponentId) {
@@ -44917,7 +45006,7 @@ ${_}`;
         let _0x25dcc7 = !!_0x27e7fd.pausedAt;
         let _0x5b7e01 = !!_0x27e7fd.readyCreator && !!_0x27e7fd.readyOpponent;
         if (!_0x230ce1) {
-          return "<div class=\"fl-vote\">" + _0x50010e.check + "<div><b>All turns done — the vote decides it</b><span>Ends as soon as one side leads the vote</span></div>" + (_0x27e7fd.status === "active" && (_0x3d1e5a === _0x27e7fd.creatorId || _0x3d1e5a === _0x27e7fd.opponentId) ? "<button class=\"fl-exit\" data-fl-act=\"leave\" title=\"Leave debate\" aria-label=\"Leave debate\">" + _0x50010e.out + "<span>Exit</span></button>" : "") + "</div>" + _mxDrawRow(_0x27e7fd);
+          return "<div class=\"fl-vote\">" + _0x50010e.check + "<div><b>All turns done — the vote decides it</b><span>Ends as soon as one side leads the vote</span></div>" + (_0x27e7fd.status === "active" && (_0x3d1e5a === _0x27e7fd.creatorId || _0x3d1e5a === _0x27e7fd.opponentId) ? "<button class=\"fl-exit\" data-fl-act=\"leave\" title=\"Leave debate\" aria-label=\"Leave debate\">" + _0x50010e.out + "<span>Exit</span></button>" : "") + "</div>";
         }
         let _0x24319a = _0x230ce1 === _0x27e7fd.creatorId ? "a" : _0x230ce1 === _0x27e7fd.opponentId ? "b" : "g";
         let _0x49e70a = _0x5340f0 ? _0x27e7fd.stageReturn : _0x2510b1 + 1 >= _0x1b1047 ? null : _0x230ce1 === _0x27e7fd.creatorId ? _0x27e7fd.opponentId : _0x27e7fd.creatorId;
@@ -44935,7 +45024,7 @@ ${_}`;
         if (_0x3a78ee.length) {
           _0x26fe16 += "<div class=\"fl-acts\">" + _0x3a78ee.join("") + "</div>";
         }
-        _0x26fe16 += _mxDrawRow(_0x27e7fd);
+        _0x26fe16 += _mxIdleRow(_0x27e7fd);
         if (_0x25dcc7 && _0x293159) {
           _0x26fe16 += "<div class=\"fl-note fl-open\">" + _0x50010e.mic + (_0x6ab305 ? " Nobody can talk or type until you press I’m ready." : " Nobody can talk or type until " + _0x546ca5(String(_0x3704eb(_0x230ce1).name || "them").split(" ")[0]) + " presses I’m ready.") + "</div>";
         } else if (_0x5340f0 && _0x6ab305) {
@@ -45071,6 +45160,7 @@ ${_}`;
         });
       }
       function _0x1e274d(_0x311af6) {
+        _mxDrawSlot(_0x311af6);
         let _0x2195e6 = _0x1f1dd4("dbFloor");
         if (!!_0x2195e6 && !!_0x311af6 && !!_0x311af6.debate) {
           _0x13b2d4(_0x2195e6, _0x311af6.debate);
