@@ -137,3 +137,8 @@ html,body{overscroll-behavior-x:none}
 .debate-vs .debate-side:has(>.vs-call):before{content:"connecting to podium 📞";position:absolute;top:-30px;left:50%;transform:translateX(-50%);z-index:4;padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:700;line-height:1.3;white-space:nowrap;color:#d1fae5;background:color-mix(in srgb,#22c55e 22%,transparent);border:1px solid color-mix(in srgb,#22c55e 50%,transparent)}
 .debate-head .fl-who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .debate-head .fl-who{gap:0}
+/* no sideways shift: only non-scrolling containers are clipped (focus, keyboard, scrollIntoView can't shift them).
+   #view scrolls vertically, so it keeps overflow-x:hidden and relies on the JS scrollLeft reset. */
+html,body,.frame,#sheetScrim{overflow:hidden;overflow:clip}
+#app.thread-open #view,#app.feed-gated #view{overflow:hidden}
+#app,#view,#view>.screen,#subscreen,#sheet{min-width:0;max-width:100%}

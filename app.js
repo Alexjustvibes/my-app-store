@@ -18754,6 +18754,49 @@ ${_}`;
           _0x2fc3ab.scrollLeft = 0;
         }
       }
+      // Layout containers must never stay scrolled sideways. .frame:before (inset:-30%) and
+      // #view:before (left/right:-20%) give these overflow:hidden boxes scrollable overflow on the
+      // right, so iOS focus/keyboard panning or scrollIntoView can shift the whole app left.
+      function _mxIsSideContainer(_mxEl) {
+        return !!_mxEl && _mxEl.nodeType === 1 && (_mxEl === document.documentElement || _mxEl === document.body || _mxEl.classList.contains("frame") || ["app", "view", "subscreen", "sheetScrim", "sheet"].indexOf(_mxEl.id) >= 0 || !!_mxEl.parentElement && _mxEl.parentElement.id === "view" && _mxEl.classList.contains("screen"));
+      }
+      function _mxResetSideScroll() {
+        try {
+          let _mxEls = [document.scrollingElement, document.documentElement, document.body, document.querySelector(".frame")];
+          ["app", "view", "subscreen", "sheetScrim", "sheet"].forEach(_mxId => _mxEls.push(document.getElementById(_mxId)));
+          document.querySelectorAll("#view>.screen").forEach(_mxS => _mxEls.push(_mxS));
+          _mxEls.forEach(_mxEl => {
+            if (_mxEl && _mxEl.scrollLeft) {
+              _mxEl.scrollLeft = 0;
+            }
+          });
+          let _mxVv = window.visualViewport;
+          let _mxUnzoomed = !_mxVv || Math.abs((_mxVv.scale || 1) - 1) < 0.01;
+          if (_mxUnzoomed && (window.scrollX || _mxVv && _mxVv.offsetLeft)) {
+            window.scrollTo(0, 0);
+          }
+        } catch {}
+      }
+      document.addEventListener("scroll", _mxE => {
+        let _mxT = _mxE.target === document ? document.scrollingElement : _mxE.target;
+        if (_mxIsSideContainer(_mxT) && _mxT.scrollLeft) {
+          _mxT.scrollLeft = 0;
+        }
+      }, {
+        capture: true,
+        passive: true
+      });
+      ["focusin", "focusout"].forEach(_mxType => document.addEventListener(_mxType, _mxE => {
+        let _mxT = _mxE.target;
+        if (_mxT && _mxT.matches && _mxT.matches("input,textarea,select,[contenteditable]")) {
+          setTimeout(_mxResetSideScroll, 50);
+          setTimeout(_mxResetSideScroll, 300);
+        }
+      }, true));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", _mxResetSideScroll);
+        window.visualViewport.addEventListener("scroll", _mxResetSideScroll);
+      }
       function _0x455d80() {
         let _0x418e8a = document.querySelector(".frame");
         if (!_0x418e8a) {
@@ -23294,6 +23337,8 @@ ${_}`;
         if (!_0x5dedec) {
           _0x1f1dd4("app").classList.add("thread-open");
         }
+        _mxResetSideScroll();
+        requestAnimationFrame(_mxResetSideScroll);
         let _0x1c9a4f = _0x1f1dd4("thScroll");
         _0x1c9a4f.scrollTop = _0x1c9a4f.scrollHeight;
         if (_0x33e0c3 && _0x58d4b5() && !_0x5c564e.roomSlug) {
@@ -35920,6 +35965,8 @@ ${_}`;
           _0x33994b.play("open");
         }
         _0x2cc784();
+        _mxResetSideScroll();
+        requestAnimationFrame(_mxResetSideScroll);
       }
       function _0x2f9605() {
         _0xbcd14e = null;
@@ -35933,9 +35980,13 @@ ${_}`;
         let _0xd443f2 = _0x1f1dd4("sheet");
         _0xd443f2.className = "sheet";
         _0xd443f2.style.transform = "";
+        _0xd443f2.style.transition = "";
         if (_0x328e99) {
           _0x33994b.play("close");
         }
+        _mxResetSideScroll();
+        requestAnimationFrame(_mxResetSideScroll);
+        setTimeout(_mxResetSideScroll, 200);
       }
       let _0xbcd14e = null;
       let _0x5d3fc7 = () => !!_0x1f1dd4("sheet").querySelector("#setReset");
@@ -36302,10 +36353,13 @@ ${_}`;
       let _0x7e2a00 = null;
       let _0x7e2a12 = false;
       let _0x7e2a13 = "";
+      // true once the server says this account is already onboarded (suppresses the Nexus tip and the feed gate)
+      let _mxOnboarded = false;
       window.addEventListener("mx:signedin", () => {
         _0x7e2a00 = null;
         _0x7e2a12 = false;
         _0x7e2a13 = "";
+        _mxOnboarded = false;
       });
       window.addEventListener("mx:sent", async () => {
         if (_0x7e2a00 !== true) {
@@ -36337,7 +36391,6 @@ ${_}`;
             return;
           }
           if (_0x1f1dd4("sheetScrim") && _0x1f1dd4("sheetScrim").classList.contains("on")) {
-            setTimeout(_0x7e2a30, 15000);
             return;
           }
           _0x7e2a20();
@@ -36415,63 +36468,76 @@ ${_}`;
           };
         }
       }
+      // Onboarding is decided per ACCOUNT: anyone who has ever sent a message or a post, or whose
+      // profile is older than 48 h, is onboarded. localStorage only caches the answer.
+      function _mxIsOnboarded(messageCount, postCount, createdAtMs, nowMs) {
+        return (Number(messageCount) || 0) > 0 || (Number(postCount) || 0) > 0 || createdAtMs > 0 && nowMs - createdAtMs > 172800000;
+      }
       async function _0x7e2a01() {
         if (_0x7e2a00 !== null || !_0x58d4b5() || !_0x2e6c84() || !_0x36110d(_0x2e6c84().id)) {
           return;
         }
+        let _mxMe = _0x2e6c84().id;
         let _0x7e2a03 = false;
         let _0x7e2a15 = false;
         try {
+          // mx.walk (set at every sign-in) only means "re-check with the server now"; it never forces the gate
           _0x7e2a15 = localStorage.getItem("mx.walk") === "1";
-          if (_0x7e2a15) {
-            localStorage.removeItem("mx.nexusTip." + _0x2e6c84().id);
-            localStorage.removeItem("mx.feedTip." + _0x2e6c84().id);
-          }
-          _0x7e2a03 = !_0x7e2a15 && localStorage.getItem("mx.nexusTip." + (_0x2e6c84() && _0x2e6c84().id || "")) === "1";
+          _0x7e2a03 = !_0x7e2a15 && localStorage.getItem("mx.nexusTip." + _mxMe) === "1";
         } catch {}
-        if (_0x7e2a15) {
-          _0x7e2a00 = true;
-          _0x7e2a12 = true;
-          try {
-            localStorage.setItem("mx.feedPending." + _0x2e6c84().id, "1");
-          } catch {}
-          if (_0x13913b.screen !== "nexus") {
-            _0x13913b.screen = "nexus";
-            _0x24efc1();
-            _0x1858d8();
-            _0x19d9b7();
-          } else {
-            _0x5eb37a();
-          }
-          return;
-        }
         if (_0x7e2a03) {
           _0x7e2a00 = false;
           return;
         }
         _0x7e2a00 = "checking";
+        let _mxDone = false;
         try {
-          let { count: _0x7e2a04, error: _0x7e2a05 } = await _0x34bcfe.from("messages").select("id", { count: "exact", head: true }).eq("author_id", _0x2e6c84().id);
+          let { count: _0x7e2a04, error: _0x7e2a05 } = await _0x34bcfe.from("messages").select("id", { count: "exact", head: true }).eq("author_id", _mxMe);
           if (_0x7e2a05) {
             throw _0x7e2a05;
           }
-          let { data: _0x7e2a0e } = await _0x34bcfe.from("profiles").select("created_at").eq("id", _0x2e6c84().id).maybeSingle();
-          let _0x7e2a0f = _0x7e2a0e && _0x7e2a0e.created_at ? Date.now() - new Date(_0x7e2a0e.created_at).getTime() : 0;
-          if (_0x7e2a04 > 0 || _0x7e2a0f > 172800000) {
-            try {
-              localStorage.setItem("mx.nexusTip." + (_0x2e6c84() && _0x2e6c84().id || ""), "1"); localStorage.removeItem("mx.walk");
-            } catch {}
-            _0x7e2a00 = false;
-            return;
+          let { count: _mxPosts, error: _mxPostsErr } = await _0x34bcfe.from("posts").select("id", { count: "exact", head: true }).eq("author_id", _mxMe);
+          if (_mxPostsErr) {
+            throw _mxPostsErr;
           }
+          let { data: _0x7e2a0e, error: _mxProfErr } = await _0x34bcfe.from("profiles").select("created_at").eq("id", _mxMe).maybeSingle();
+          if (_mxProfErr || !_0x7e2a0e || !_0x7e2a0e.created_at) {
+            throw _mxProfErr || new Error("profile created_at unavailable");
+          }
+          _mxDone = _mxIsOnboarded(_0x7e2a04, _mxPosts, new Date(_0x7e2a0e.created_at).getTime(), Date.now());
         } catch {
-          _0x7e2a00 = null;
+          // never lock anyone out on a failed check: no gate this session
+          _0x7e2a00 = false;
+          try {
+            _0x7e2a02();
+          } catch {}
           return;
+        }
+        if (_mxDone) {
+          _mxOnboarded = true;
+          try {
+            localStorage.setItem("mx.nexusTip." + _mxMe, "1");
+            localStorage.setItem("mx.feedTip." + _mxMe, "1");
+            localStorage.removeItem("mx.feedPending." + _mxMe);
+            localStorage.removeItem("mx.walk");
+          } catch {}
+          _0x7e2a00 = false;
+          try {
+            _0x7e2a02();
+          } catch {}
+          return;
+        }
+        // genuinely new account (no messages, no posts, < 48 h old): show the coach mark
+        if (_0x7e2a15) {
+          try {
+            localStorage.removeItem("mx.nexusTip." + _mxMe);
+            localStorage.removeItem("mx.feedTip." + _mxMe);
+          } catch {}
         }
         _0x7e2a00 = true;
         _0x7e2a12 = true;
         try {
-          localStorage.setItem("mx.feedPending." + _0x2e6c84().id, "1");
+          localStorage.setItem("mx.feedPending." + _mxMe, "1");
         } catch {}
         if (_0x13913b.screen !== "nexus") {
           _0x13913b.screen = "nexus";
@@ -36492,8 +36558,9 @@ ${_}`;
           _0x7e2a13 = _0x7e2a14;
           _0x7e2a00 = null;
           _0x7e2a12 = false;
+          _mxOnboarded = false;
         }
-        let _0x7e2a07 = _0x7e2a00 === true && _0x13913b.screen === "nexus";
+        let _0x7e2a07 = _0x7e2a00 === true && !_mxOnboarded && _0x13913b.screen === "nexus";
         _0x7e2a06.classList.toggle("nexus-tip", _0x7e2a07);
         let _0x7e2a08 = _0x1f1dd4("nexusTip");
         if (_0x7e2a07 && !_0x7e2a08) {
@@ -36507,7 +36574,7 @@ ${_}`;
             if (_0x7e2a11) {
               _0x7e2a11.style.display = "";
             }
-          }, 120000);
+          }, 8000);
           _0x1f1dd4("nexusTipSkip").onclick = () => {
             _0x7e2a00 = false;
             try {
@@ -36520,9 +36587,10 @@ ${_}`;
         }
         let _0x7e2a09 = false;
         try {
-          _0x7e2a09 = localStorage.getItem("mx.feedTip." + (_0x2e6c84() && _0x2e6c84().id || "")) !== "1" && (_0x7e2a12 || localStorage.getItem("mx.feedPending." + (_0x2e6c84() && _0x2e6c84().id || "")) === "1" || localStorage.getItem("mx.feedTip") !== "1");
+          // only for a genuinely new account (feedPending is set only when the server check said "new")
+          _0x7e2a09 = !_mxOnboarded && localStorage.getItem("mx.feedTip." + (_0x2e6c84() && _0x2e6c84().id || "")) !== "1" && (_0x7e2a12 || localStorage.getItem("mx.feedPending." + (_0x2e6c84() && _0x2e6c84().id || "")) === "1");
         } catch {}
-        let _0x7e2a0a = _0x7e2a09 && _0x58d4b5() && _0x13913b.screen === "feed" && _0x7e2a00 !== true;
+        let _0x7e2a0a = _0x7e2a09 && _0x58d4b5() && _0x13913b.screen === "feed" && _0x7e2a00 === false;
         _0x7e2a06.classList.toggle("feed-gated", _0x7e2a0a);
         let _0x7e2a0b = _0x1f1dd4("feedGate");
         if (_0x7e2a0a && !_0x7e2a0b) {
@@ -39410,9 +39478,8 @@ ${_}`;
             _0x1f4122();
             _0x330871();
             _0x38064e.sync();
-            setTimeout(() => {
-              _0x7e2a30().catch(() => {});
-            }, 5000);
+            // (no automatic push-notification sheet on app open: it is offered after the first Nexus
+            // message, and can be turned on anytime from Settings → Notifications)
             _0xfc4635(location.search);
             setTimeout(() => _0x2074f8(), 1000);
           } else {

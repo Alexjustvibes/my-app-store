@@ -78,3 +78,10 @@ If you later want the real native "Build 18 / one-tap install" experience Naval 
 that's the paid Apple Developer account ($99/yr) + ad-hoc OTA distribution route,
 with apps built in Xcode and Claude Code driving the build. This PWA store is the
 zero-cost rung that proves the concept first.
+
+## Maintrix decisions (2026-12-07)
+
+- **No sideways shift:** layout containers (`html`, `body`, `.frame`, `#sheetScrim`) are `overflow:clip`; `#view` stays `overflow-x:hidden` (it scrolls vertically). `_mxResetSideScroll` in `app.js` zeroes any stray `scrollLeft` on sheet open/close, thread open, input focus/blur, and visualViewport changes. Cause: decorative `:before` glows overflowed the right edge, so focus/keyboard panning could scroll the clipped boxes left.
+- **Push sheet:** no longer opens by itself on app open. It is offered after the user's first Nexus message; Settings → Notifications can turn push on any time.
+- **Welcome gate is per account:** `_mxIsOnboarded` (any message, any post, or a profile older than 48 h) decides it from existing data. `mx.nexusTip.<id>` in localStorage is only a cache; `mx.walk` (set at sign-in) just means "re-check". A failed check never locks anyone. No database change.
+- Test: `node tools/test_maintrix_gate.js`.
